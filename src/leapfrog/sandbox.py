@@ -35,6 +35,13 @@ DEPENDENCY_FILES = (
     "requirements-dev.txt",
     "poetry.lock",
 )
+PYTEST_CONFIGS: tuple[tuple[str, str | None], ...] = (
+    ("pytest.ini", None),
+    (".pytest.ini", None),
+    ("pyproject.toml", "[tool.pytest.ini_options]"),
+    ("tox.ini", "[pytest]"),
+    ("setup.cfg", "[tool:pytest]"),
+)
 STAMP_FILE = "leapfrog-env.sha256"
 FINGERPRINT_VERSION = 1
 
@@ -126,6 +133,7 @@ async def run_tests(env: Env, spec: RepoSpec, root: Path, scratch: Path) -> Test
     junit.unlink(missing_ok=True)
     home = scratch / "home"
     home.mkdir(exist_ok=True)
+    config = [] if has_pytest_config(root) else ["-c", str(_neutral_config(scratch))]
     args = [
         str(env.python),
         "-m",
@@ -137,6 +145,8 @@ async def run_tests(env: Env, spec: RepoSpec, root: Path, scratch: Path) -> Test
         f"--junitxml={junit}",
         "-o",
         "junit_family=xunit2",
+        f"--rootdir={root}",
+        *config,
         *spec.pytest_args,
     ]
     for test_id in spec.deselect:
@@ -163,6 +173,22 @@ async def run_tests(env: Env, spec: RepoSpec, root: Path, scratch: Path) -> Test
         return parse_junit(junit.read_text(encoding="utf-8"))
     except ValueError as exc:
         raise SandboxError(str(exc)) from exc
+
+
+def has_pytest_config(root: Path) -> bool:
+    """Whether pytest would find its config inside the repo (else it searches parent folders)."""
+    for name, section in PYTEST_CONFIGS:
+        path = root / name
+        if path.is_file() and (section is None or section in path.read_text(encoding="utf-8", errors="replace")):
+            return True
+    return False
+
+
+def _neutral_config(scratch: Path) -> Path:
+    """An empty config, so a repo without one never picks up a parent folder's (Leapfrog's own, say)."""
+    path = scratch / "pytest.ini"
+    path.write_text("[pytest]\n", encoding="utf-8")
+    return path
 
 
 def _tail(output: str) -> str:

@@ -161,3 +161,28 @@ def test_codemod_rewrites_v1_code(tmp_path: Path):
 def test_unknown_providers_are_rejected():
     with pytest.raises(ConfigError, match="Unknown provider"):
         make_provider("openai", timeout_seconds=1, max_retries=0)
+
+
+def test_a_parent_folders_pytest_config_never_leaks_in(tmp_path: Path):
+    # Regression: run copies live under the user's project, whose own pytest config
+    # (with --cov addopts, say) was picked up for every repo that has none.
+    (tmp_path / "pyproject.toml").write_text('[tool.pytest.ini_options]\naddopts = "--no-such-plugin-flag"\n')
+    repo = suite_repo(tmp_path, "def test_ok():\n    assert True\n")
+    report = asyncio.run(run_tests(DEV_ENV, spec(), repo, tmp_path / "scratch"))
+    assert report.outcomes == {"tests.test_it::test_ok": Outcome.PASSED}
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "expected"),
+    [
+        ("pytest.ini", "", True),
+        ("pyproject.toml", "[tool.pytest.ini_options]\n", True),
+        ("pyproject.toml", "[project]\nname='x'\n", False),
+        ("tox.ini", "[pytest]\n", True),
+        ("setup.cfg", "[tool:pytest]\n", True),
+        ("setup.cfg", "[metadata]\n", False),
+    ],
+)
+def test_detects_repo_pytest_config(tmp_path: Path, name, content, expected):
+    (tmp_path / name).write_text(content)
+    assert sandbox.has_pytest_config(tmp_path) is expected
