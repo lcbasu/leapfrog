@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leapfrog</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <h1>Leapfrog</h1>
+      <p class="lede">Every file upgrades in parallel on fast open-weight models, and none is kept until your tests pass.</p>
+    </div>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <form id="start" class="start" autocomplete="off">
+    <label class="field grow">
+      <span>Repository</span>
+      <input id="source" name="source" placeholder="https://github.com/owner/repo or /path/to/repo" required>
+    </label>
+    <label class="field">
+      <span>Migration</span>
+      <select id="migration" name="migration"><option>Pydantic v1 → v2</option></select>
+    </label>
+    <button id="go" type="submit">Upgrade</button>
+  </form>
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <section class="board" aria-live="polite">
+    <div class="clock">
+      <span class="clock-n" id="clock">0.0</span><span class="clock-u">s</span>
+      <p class="phase" id="phase">Waiting for a repo</p>
+    </div>
+    <dl class="scores">
+      <div><dt>Tests on v1</dt><dd id="s-v1">–</dd></div>
+      <div><dt>Codemod alone</dt><dd id="s-codemod">–</dd></div>
+      <div class="lead"><dt>Leapfrog</dt><dd id="s-leapfrog">–</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <div class="legend" id="legend"></div>
+    <ol class="grid" id="grid"></ol>
+  </section>
+
+  <section class="result" id="result" hidden></section>
+
+  <footer class="foot" id="foot">0 model calls · 0 tokens · $0.0000</footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
