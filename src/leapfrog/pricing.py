@@ -1,9 +1,10 @@
 """Token prices, a hard spend cap, and the cost of a run.
 
 Prices are USD per million tokens from fireworks.ai/pricing, read 14 Dec 2026. Nexus Auto
-("auto") routes each call to an open model billed at that model's serverless rate; when the
-response does not name a priced model, the call is charged at the most expensive listed open
-model, so the cap stays a true upper bound.
+("auto") routes each call to a model billed at that model's serverless rate; when the response
+does not name a priced model, the call is charged at the most expensive listed model, so the cap
+stays a true upper bound. Fireworks does not say which models the router may pick, so `auto` is
+not open-weight-safe and needs an explicit opt-in (see `check_open_weight`).
 """
 
 from __future__ import annotations
@@ -41,6 +42,21 @@ WORST_CASE_PRICE = Price(
 )
 PRICES[AUTO_MODEL] = WORST_CASE_PRICE
 
+# Models whose weights are public, each with the Hugging Face repo its Fireworks model page links,
+# read from fireworks.ai/models/<publisher>/<id> on 14 Dec 2026. Only these may run without opt-in.
+# qwen4-max is priced above but left out: its page links no weights and names no license.
+OPEN_WEIGHT_MODELS: dict[str, str] = {
+    f"{MODEL_PREFIX}gpt-oss-120b": "openai/gpt-oss-120b",
+    f"{MODEL_PREFIX}deepseek-v4p1-flash": "deepseek-ai/DeepSeek-V4.1-Flash",
+    f"{MODEL_PREFIX}minimax-m3": "MiniMaxAI/MiniMax-M3",
+    f"{MODEL_PREFIX}glm-5p3": "zai-org/GLM-5.3",
+    f"{MODEL_PREFIX}kimi-k3": "moonshotai/Kimi-K3",
+}
+ROUTER_WARNING = (
+    "warning: --model auto is Fireworks Nexus Auto, which picks a model per call and may route to "
+    "models that are not open-weight. This run does not meet an open-weight-only rule."
+)
+
 
 def price_for(model: str) -> Price:
     """The price of a model id; `auto` and unknown router picks use the worst case."""
@@ -50,6 +66,29 @@ def price_for(model: str) -> Price:
         return PRICES[f"{MODEL_PREFIX}{model}"]
     raise ConfigError(
         f"No price is known for model {model!r}, so cost cannot be tracked. Use one of: {', '.join(sorted(PRICES))}."
+    )
+
+
+def _full_id(model: str) -> str:
+    return model if model.startswith(MODEL_PREFIX) or model == AUTO_MODEL else f"{MODEL_PREFIX}{model}"
+
+
+def check_open_weight(model: str, *, allow_router: bool) -> str | None:
+    """Refuse a model that is not known open-weight. Returns a warning when the router is opted into."""
+    full = _full_id(model)
+    if full in OPEN_WEIGHT_MODELS:
+        return None
+    if full == AUTO_MODEL:
+        if allow_router:
+            return ROUTER_WARNING
+        raise ConfigError(
+            "--model auto (Nexus Auto) may route to models that are not open-weight, so it is off by default. "
+            "Pass --allow-router to use it anyway, or pick an open-weight model: "
+            f"{', '.join(sorted(OPEN_WEIGHT_MODELS))}."
+        )
+    raise ConfigError(
+        f"Model {model!r} is not on the verified open-weight list, and Leapfrog runs open-weight models only. "
+        f"Use one of: {', '.join(sorted(OPEN_WEIGHT_MODELS))}."
     )
 
 

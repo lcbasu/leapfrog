@@ -6,11 +6,14 @@ from leapfrog.errors import BudgetExceededError, ConfigError
 from leapfrog.pricing import (
     AUTO_MODEL,
     MODEL_PREFIX,
+    OPEN_WEIGHT_MODELS,
     PRICES,
+    ROUTER_WARNING,
     WORST_CASE_PRICE,
     Budget,
     Price,
     Usage,
+    check_open_weight,
     estimate_usd,
     price_for,
     settle_price,
@@ -92,3 +95,21 @@ def test_usage_totals_and_estimates():
     usage.add(0, 1_000_000, 0.0)
     assert (usage.calls, usage.input_tokens, usage.output_tokens) == (2, 1_000_000, 1_000_000)
     assert estimate_usd(usage, f"{MODEL_PREFIX}gpt-oss-120b") == pytest.approx(0.75)
+
+
+def test_open_weight_models_are_priced_and_pass_without_opt_in():
+    for model in OPEN_WEIGHT_MODELS:
+        assert model in PRICES
+        assert check_open_weight(model, allow_router=False) is None
+    assert check_open_weight("glm-5p3", allow_router=False) is None  # short names resolve too
+
+
+def test_models_without_public_weights_are_refused():
+    with pytest.raises(ConfigError, match="verified open-weight"):
+        check_open_weight("qwen4-max", allow_router=True)
+
+
+def test_the_router_needs_an_explicit_opt_in():
+    with pytest.raises(ConfigError, match="--allow-router"):
+        check_open_weight(AUTO_MODEL, allow_router=False)
+    assert check_open_weight(AUTO_MODEL, allow_router=True) == ROUTER_WARNING

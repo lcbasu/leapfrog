@@ -5,6 +5,7 @@ import pytest
 
 from leapfrog import cli
 from leapfrog.cli import build_parser, main, options_for, spec_for
+from leapfrog.pricing import MODEL_PREFIX, OPEN_WEIGHT_MODELS, ROUTER_WARNING
 from leapfrog.providers.fireworks import API_KEY_ENV
 
 
@@ -15,7 +16,8 @@ def parse(*argv):
 def test_defaults_are_offline_and_safe():
     args = parse("run", "/x")
     assert args.provider == "fake"
-    assert args.model == "auto"
+    assert args.model == args.escalate_model == f"{MODEL_PREFIX}glm-5p3"
+    assert args.allow_router is False
     assert args.max_usd is None
     assert args.workers == 32
 
@@ -57,14 +59,34 @@ def test_fireworks_without_a_key_says_what_to_do(tmp_path: Path, monkeypatch, ca
     assert "--provider fake" in err
 
 
-def test_unpriced_models_fail_before_any_work(tmp_path: Path, monkeypatch, capsys, fixture_repo):
+def test_the_default_model_is_open_weight():
+    assert cli.DEFAULT_MODEL in OPEN_WEIGHT_MODELS
+    assert cli.DEFAULT_ESCALATE_MODEL in OPEN_WEIGHT_MODELS
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        ("--model", "mystery", "not on the verified open-weight list"),
+        ("--escalate-model", "qwen4-max", "not on the verified open-weight list"),
+        ("--model", "auto", "--allow-router"),
+    ],
+)
+def test_models_off_the_open_weight_list_fail_before_any_work(tmp_path: Path, monkeypatch, capsys, fixture_repo, case):
+    flag, model, message = case
     monkeypatch.setenv(API_KEY_ENV, "fw-test")
-    code = main(
-        ["run", str(fixture_repo), "--provider", "fireworks", "--model", "mystery", "--state-dir", str(tmp_path)]
-    )
+    code = main(["run", str(fixture_repo), "--provider", "fireworks", flag, model, "--state-dir", str(tmp_path)])
     assert code == cli.EXIT_ERROR
-    assert "No price is known for model 'mystery'" in capsys.readouterr().err
+    assert message in capsys.readouterr().err
     assert not (tmp_path / "runs").exists()
+
+
+def test_the_router_is_an_explicit_opt_in_with_a_warning(monkeypatch, capsys):
+    seen = {}
+    monkeypatch.setattr("leapfrog.web.server.serve", lambda args, **_: seen.update(model=args.model))
+    assert main(["serve", "--model", "auto", "--allow-router"]) == 0
+    assert seen == {"model": "auto"}
+    assert capsys.readouterr().err.count(ROUTER_WARNING) == 1
 
 
 def test_bench_rejects_unknown_repo_names(tmp_path: Path, capsys):

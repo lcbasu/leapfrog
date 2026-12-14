@@ -12,7 +12,7 @@ from leapfrog import report, workspace
 from leapfrog.bench import DEFAULT_MANIFEST, run_bench
 from leapfrog.engine import DEFAULT_MAX_ATTEMPTS, DEFAULT_MAX_ROUNDS, DEFAULT_WORKERS, Options, Scorecard
 from leapfrog.errors import ConfigError, LeapfrogError
-from leapfrog.pricing import AUTO_MODEL, MODEL_PREFIX, Budget
+from leapfrog.pricing import MODEL_PREFIX, Budget, check_open_weight
 from leapfrog.providers.factory import PROVIDERS
 from leapfrog.providers.fireworks import DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT_SECONDS
 from leapfrog.runner import ProviderConfig, default_dirs, run_one
@@ -20,8 +20,12 @@ from leapfrog.spec import RepoSpec, load_manifest
 from leapfrog.tui import TerminalView
 
 STATE_DIR = Path(".leapfrog")
-DEFAULT_MODEL = AUTO_MODEL  # Nexus Auto: routes each call to an open model by difficulty
-DEFAULT_ESCALATE_MODEL = f"{MODEL_PREFIX}glm-5p3"
+# GLM-5.3 (Z.ai): open weights at huggingface.co/zai-org/GLM-5.3, serverless on Fireworks at
+# $1.40 / $4.40 per 1M tokens. Source: https://fireworks.ai/models/fireworks/glm-5p3, read 14 Dec 2026.
+# Tied first among open-weight models on DeepSWE v1.1 with Kimi K3, at under a third of K3's output price.
+# Retries use the same model with the failing test output; --escalate-model can point them elsewhere.
+DEFAULT_MODEL = f"{MODEL_PREFIX}glm-5p3"
+DEFAULT_ESCALATE_MODEL = DEFAULT_MODEL
 DEFAULT_PORT = 8765
 EXIT_ERROR = 2
 EXIT_NOT_GREEN = 1
@@ -35,6 +39,11 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
         help="fake: deterministic, offline, $0 (default). fireworks: real models, needs FIREWORKS_API_KEY",
     )
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"first-attempt model (default {DEFAULT_MODEL})")
+    parser.add_argument(
+        "--allow-router",
+        action="store_true",
+        help="allow --model auto (Nexus Auto); it may route to models that are not open-weight",
+    )
     parser.add_argument(
         "--escalate-model",
         default=DEFAULT_ESCALATE_MODEL,
@@ -80,6 +89,13 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--replay", type=Path, default=None, help="replay a recorded events.jsonl instead of running")
     _add_run_options(serve)
     return parser
+
+
+def check_models(args: argparse.Namespace) -> None:
+    """Open-weight only: refuse any model off the verified list unless the router was opted into."""
+    warnings = {check_open_weight(m, allow_router=args.allow_router) for m in (args.model, args.escalate_model)}
+    for warning in sorted(w for w in warnings if w):
+        print(warning, file=sys.stderr)
 
 
 def provider_config(args: argparse.Namespace) -> ProviderConfig:
@@ -172,6 +188,7 @@ async def _bench(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        check_models(args)
         if args.command == "run":
             return asyncio.run(_run(args))
         if args.command == "bench":
