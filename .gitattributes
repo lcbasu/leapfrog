@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Fixture repos are byte-exact test data: never convert line endings.
+tests/fixtures/** -text
