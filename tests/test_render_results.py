@@ -8,7 +8,8 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "render_results.py"
 spec = importlib.util.spec_from_file_location("render_results", SCRIPT)
-assert spec and spec.loader
+assert spec
+assert spec.loader
 render_results = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(render_results)
 
@@ -36,7 +37,8 @@ def test_rows_replace_the_placeholder_and_totals_add_up(tmp_path):
     numbers = render_results.render(bench, doc)
     text = doc.read_text()
     assert "real run pending" not in text
-    assert "b&lt;" in text and "stopped by cap" in text and "withheld" in text
+    for expected in ("b&lt;", "stopped by cap", "withheld"):
+        assert expected in text
     assert "<b>75.0%</b>" in text  # 30 of 40
     assert numbers == {"REAL_PCT": "75.0%", "CODEMOD_PCT": "37.5%", "MINUTES": "1.0", "USD": "$1.00"}
     render_results.render(bench, doc)  # idempotent: markers survive a second run
