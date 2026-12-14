@@ -1,0 +1,18 @@
+[project]
+name = "tinyshop"
+version = "0.1.0"
+description = "A tiny shop on Pydantic v1: the Leapfrog test fixture."
+requires-python = ">=3.12"
+dependencies = ["pydantic>=1.10.13,<2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tinyshop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Deprecated v1 calls fail the suite, as in many real repos.
+filterwarnings = ["error"]
