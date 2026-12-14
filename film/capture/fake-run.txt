@@ -1,0 +1,26 @@
+[    0.0s] == Preparing tinyshop
+[    1.0s] == Running the suite on Pydantic v1
+[    2.6s] v1: 10/10 tests pass (100.0%)
+[    2.6s] == Running bump-pydantic
+[    5.1s] codemod: 0/10 tests pass (0.0%)
+[    5.1s] == Upgrading every remaining file in parallel
+[    5.1s] round 1: 3 file(s) to the swarm
+[    5.1s] fail tinyshop/money.py: no change
+[    5.5s] ok   tinyshop/store.py: fewer v1 idioms, no test lost
+[    5.5s] ok   tinyshop/models.py: fewer v1 idioms, no test lost
+[    6.0s] round 1: 0/10 tests pass (0.0%)
+[    6.0s] round 2: 3 file(s) to the swarm
+[    6.0s] ok   tinyshop/models.py (retry 1): earlier change kept (no change)
+[    6.0s] ok   tinyshop/store.py (retry 1): earlier change kept (no change)
+[    6.5s] ok   tinyshop/money.py (retry 1): +10 tests
+[    6.9s] round 2: 10/10 tests pass (100.0%)
+[    6.9s] == All tests pass
+
+repo                          tests   codemod  leapfrog  files  escal.  swarm s      usd  patch
+-----------------------------------------------------------------------------------------------
+tinyshop                         10      0.0%    100.0%   3/3        1      1.8   0.0000  written
+
+Leapfrog 100.0% vs codemod alone 0.0% of 10 tests passing across 1 repo; swarm wall clock 0.0 min.
+6 model calls, 9,461 input + 1,024 output tokens; at accounts/fireworks/models/glm-5p3 prices that is $0.0178.
+(fake provider: tokens are estimated from characters; no API was called and nothing was spent)
+Patch: .leapfrog/out/tinyshop/leapfrog.patch

@@ -1,0 +1,79 @@
+diff --git a/tinyshop/models.py b/tinyshop/models.py
+--- a/tinyshop/models.py
++++ b/tinyshop/models.py
+@@ -2,20 +2,19 @@
+ 
+ from typing import List
+ 
+-from pydantic import BaseModel, Field, validator
++from pydantic import field_validator, ConfigDict, BaseModel, Field
+ 
+ from tinyshop.money import Money
+ 
+ 
+ class Item(BaseModel):
+-    sku: str = Field(..., regex=r"^[A-Z]{3}-\d{3}$")
++    sku: str = Field(..., pattern=r"^[A-Z]{3}-\d{3}$")
+     price: Money
+     qty: int = 1
++    model_config = ConfigDict(frozen=True)
+ 
+-    class Config:
+-        allow_mutation = False
+-
+-    @validator("qty")
++    @field_validator("qty")
++    @classmethod
+     def qty_positive(cls, value):
+         if value < 1:
+             raise ValueError("qty must be at least 1")
+diff --git a/tinyshop/money.py b/tinyshop/money.py
+--- a/tinyshop/money.py
++++ b/tinyshop/money.py
+@@ -1,12 +1,13 @@
+ """A money amount with two decimal places, validated the Pydantic v1 way."""
+ 
+ from decimal import ROUND_HALF_UP, Decimal
++from pydantic_core import core_schema
+ 
+ 
+ class Money(Decimal):
+     @classmethod
+-    def __get_validators__(cls):
+-        yield cls.validate
++    def __get_pydantic_core_schema__(cls, source, handler):
++        return core_schema.no_info_plain_validator_function(cls.validate)
+ 
+     @classmethod
+     def validate(cls, value):
+diff --git a/tinyshop/store.py b/tinyshop/store.py
+--- a/tinyshop/store.py
++++ b/tinyshop/store.py
+@@ -2,22 +2,22 @@
+ 
+ from typing import List
+ 
+-from pydantic import parse_obj_as
++from pydantic import TypeAdapter
+ 
+ from tinyshop.models import Item, Order
+ 
+ 
+ def load_order(payload: dict) -> Order:
+-    return Order.parse_obj(payload)
++    return Order.model_validate(payload)
+ 
+ 
+ def load_items(rows: list) -> List[Item]:
+-    return parse_obj_as(List[Item], rows)
++    return TypeAdapter(List[Item]).validate_python(rows)
+ 
+ 
+ def export_order(order: Order) -> dict:
+-    return order.dict()
++    return order.model_dump()
+ 
+ 
+ def item_fields() -> List[str]:
+-    return list(Item.__fields__)
++    return list(Item.model_fields)

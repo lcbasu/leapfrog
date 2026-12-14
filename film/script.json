@@ -1,0 +1,60 @@
+{
+ "voice": "ElevenLabs Rachelle (G3Il95iGz0lclzMySk7L), eleven_v3. NOT generated yet: vo/ holds estimated timings only.",
+ "placeholders": "Words in [BRACKETS] are filled from results/ after scripts/real-run.sh; the real scene stays a placeholder until then.",
+ "scenes": [
+  {
+   "id": "hook",
+   "tag": "curious",
+   "line": "Every Python team has one upgrade it keeps pushing to next sprint. Pydantic v1 to v2 is the classic.",
+   "shows": "A ticket, 'Upgrade to Pydantic v2', its sprint label ticking from Sprint 14 to Sprint 31."
+  },
+  {
+   "id": "codemod",
+   "tag": "serious",
+   "line": "The official codemod does the mechanical part, then stops. On this small shop app, it leaves zero of ten tests passing.",
+   "shows": "The recorded terminal run (capture/fake-run.txt): v1 10/10, bump-pydantic, codemod 0/10."
+  },
+  {
+   "id": "brand",
+   "tag": "excited",
+   "line": "Meet Leapfrog. It starts where the codemod stops.",
+   "shows": "The wordmark and the line, highlighter on 'where the codemod stops'."
+  },
+  {
+   "id": "swarm",
+   "tag": "confident",
+   "line": "Every file that still needs work gets its own worker, all at once, on open-weight models served by Fireworks.",
+   "shows": "The real web view replaying the recorded run (capture/web/), next to the terminal's round lines."
+  },
+  {
+   "id": "verify",
+   "tag": "calm",
+   "line": "Nothing is kept unless the repo's own tests say it's right. A change can never win by deleting or weakening a test.",
+   "shows": "The four gates every candidate passes, lit one by one."
+  },
+  {
+   "id": "result",
+   "tag": "excited",
+   "line": "This is the built-in test model on our fixture: two rounds later, ten of ten pass, and only then is a patch written.",
+   "shows": "0/10 to 10/10, the real patch (capture/tinyshop.patch), labelled fake model, CI fixture, $0."
+  },
+  {
+   "id": "real",
+   "tag": "confident",
+   "line": "On five real open-source repos, with GLM five point three on Fireworks, Leapfrog passed [REAL_PCT] of tests, against [CODEMOD_PCT] for the codemod alone, in [MINUTES] minutes, for [USD].",
+   "shows": "PLACEHOLDER: the five benchmark repos with empty cells marked 'real run pending'."
+  },
+  {
+   "id": "rules",
+   "tag": "reassuring",
+   "line": "Open-weight models only, checked before any call. And a hard spend cap that holds even with every worker in flight.",
+   "shows": "Two facts: the open-weight check (GLM-5.3, auto refused) and --max-usd 10 with worst-case reservations."
+  },
+  {
+   "id": "close",
+   "tag": "excited",
+   "line": "Leapfrog. The upgrade that finishes while you watch.",
+   "shows": "Wordmark, the line, 'Pydantic v1 to v2 · open-weight models on Fireworks'."
+  }
+ ]
+}
