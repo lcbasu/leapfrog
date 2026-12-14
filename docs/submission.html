@@ -1,0 +1,818 @@
+<meta charset="utf-8">
+<title>Leapfrog · Fireworks Buildathon submission</title>
+<meta name="description" content="Leapfrog submission for the Fireworks Ultra-fast Buildathon: what it does, how open-weight-only is enforced, method, results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#FBFAF7; --panel:#FFFFFF; --ink:#17140C; --ink-2:#4A4538; --ink-3:#7A7466;
+  --rule:#E6E1D6; --rule-2:#D6CFBF; --hl:#FBF681; --hl-ink:#17140C;
+  --good:#1D7446; --warn:#9A5F07; --bad:#B0372B; --info:#3D5A80;
+  --good-bg:#E7F3EA; --warn-bg:#FBF0DA; --bad-bg:#F8E4E1; --new-bg:#FDFBD9;
+  --code:#F2EFE7;
+  --serif:"Hedvig Letters Serif",Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#14120D; --panel:#1C1A14; --ink:#F1EDE2; --ink-2:#C9C3B4; --ink-3:#958E7E;
+    --rule:#2F2B22; --rule-2:#3D382C; --hl:#6E6A1C; --hl-ink:#FFFBD0;
+    --good:#6CC592; --warn:#E3AE55; --bad:#EE8A7E; --info:#9DB7DA;
+    --good-bg:#17301F; --warn-bg:#35280F; --bad-bg:#3A1C18; --new-bg:#2C2A12; --code:#25221B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#14120D; --panel:#1C1A14; --ink:#F1EDE2; --ink-2:#C9C3B4; --ink-3:#958E7E;
+  --rule:#2F2B22; --rule-2:#3D382C; --hl:#6E6A1C; --hl-ink:#FFFBD0;
+  --good:#6CC592; --warn:#E3AE55; --bad:#EE8A7E; --info:#9DB7DA;
+  --good-bg:#17301F; --warn-bg:#35280F; --bad-bg:#3A1C18; --new-bg:#2C2A12; --code:#25221B;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:clamp(16px,4vw,40px);padding-block:48px 96px}
+.prose{max-width:720px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance;letter-spacing:-0.005em;color:var(--ink)}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.08;margin:0 0 18px}
+h2{font-size:clamp(25px,3.2vw,32px);line-height:1.18;margin:0 0 14px}
+h3{font-size:20px;line-height:1.3;margin:28px 0 8px}
+p{margin:0 0 14px}
+a{color:inherit;text-decoration-color:var(--rule-2);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+mark{background:linear-gradient(transparent 12%,var(--hl) 12%,var(--hl) 88%,transparent 88%);color:var(--hl-ink);padding:0 .12em}
+code,.path{font-family:var(--mono);font-size:.84em;background:var(--code);padding:.08em .35em;border-radius:3px;word-break:break-word}
+.meta{color:var(--ink-3);font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:28px}
+.lede{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:720px}
+section{padding-block:44px 8px;border-top:1px solid var(--rule);margin-top:40px}
+.kicker{font-size:13px;color:var(--ink-3);margin-bottom:6px;letter-spacing:.01em}
+.toc{columns:2;column-gap:40px;padding:0;margin:26px 0 0;list-style:none;font-size:14.5px;max-width:760px}
+.toc li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--rule)}
+.toc a{text-decoration:none}
+.toc span{color:var(--ink-3);font-variant-numeric:tabular-nums;display:inline-block;width:1.8em}
+@media (max-width:640px){.toc{columns:1}}
+.verdict{display:grid;gap:0;margin:22px 0 8px;max-width:820px;padding:0;list-style:none}
+.verdict li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.verdict li:first-child{border-top:1px solid var(--rule)}
+.verdict b{font-weight:600}
+.n{font-family:var(--serif);font-size:19px;color:var(--ink-3);line-height:1.35}
+.tbl{overflow-x:auto;margin:16px 0 22px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th{font-weight:600;text-align:left;color:var(--ink-2);font-size:13px;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule-2);vertical-align:bottom}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.new td{background:var(--new-bg)}
+tr.new td:first-child{padding-left:6px}
+.w-id{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d-bad{background:var(--bad)} .d-warn{background:var(--warn)} .d-good{background:var(--good)} .d-info{background:var(--info)} .d-mute{background:var(--rule-2)}
+.sev{white-space:nowrap;font-size:13px}
+.pill{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--good-bg);color:var(--good)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-bad{background:var(--bad-bg);color:var(--bad)}
+.tag{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.small{font-size:13px;color:var(--ink-3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.ruled{list-style:none;padding:0;margin:10px 0 18px}
+.ruled li{padding:9px 0;border-bottom:1px solid var(--rule)}
+.ruled li:first-child{border-top:1px solid var(--rule)}
+.phase{margin:30px 0 10px}
+.phase-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;border-bottom:1px solid var(--rule-2);padding-bottom:8px;margin-bottom:6px}
+.phase-head h3{margin:0}
+.phase-head .small{margin-left:auto}
+details{border-top:1px solid var(--rule);padding:12px 0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:500}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+@media (max-width:760px){.shots{grid-template-columns:1fr}}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
+.shots figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+.matrix td,.matrix th{text-align:center;padding-right:8px}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.cell-y{color:var(--good);font-weight:600}
+.cell-n{color:var(--bad)}
+.cell-c{font-size:11px;vertical-align:super;color:var(--info);margin-left:1px}
+.chart{max-width:760px;margin:10px 0 6px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink-2);font-family:var(--sans);font-size:12px}
+.foot{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);color:var(--ink-3);font-size:13px}
+.src{font-size:12.5px;color:var(--ink-3);display:block;margin-top:2px}
+.strike{text-decoration:line-through;color:var(--ink-3)}
+.dia{overflow-x:auto;background:#FFFFFF;border:1px solid var(--rule);border-radius:8px;padding:18px;margin-top:14px;-webkit-overflow-scrolling:touch}
+.dia pre.mermaid{margin:0;background:transparent;color:#17140C;font-family:var(--sans);font-size:13px;min-width:640px}
+figure{margin:14px 0 0}
+.dia-wide pre.mermaid{min-width:0;width:max-content}
+.dia-wide{width:calc(100vw - 48px);max-width:none;margin-left:calc(50% - 50vw + 24px);margin-right:0}
+.dia-wide.is-fit pre.mermaid{width:100%}
+.dia-bar{display:flex;justify-content:flex-end;margin:14px 0 -6px}
+.dia-bar button{font:inherit;font-size:12.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink-2);cursor:pointer}
+.dia-bar button:hover{border-color:var(--ink);color:var(--ink)}
+.dia-bar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:640px){.dia-wide{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0;margin:14px 0 0;font-size:13.5px;color:var(--ink-2);align-items:center}
+.key li{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:22px;height:14px;border-radius:3px;border:1.5px solid}
+.sw-bad{background:#F8E4E1;border-color:#B0372B}.sw-same{background:#F3F0E8;border-color:#8A8373}.sw-fwd{background:#D8F0DF;border-color:#1D7446}
+.ask{list-style:none;padding:0;margin:14px 0 0;max-width:860px}
+.ask li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.ask li:first-child{border-top:1px solid var(--rule)}
+.ask .step{color:var(--ink-3);font-size:13px;font-variant-numeric:tabular-nums;padding-top:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<style>
+:root{--dec-bg:#ECE8F7;--dec:#4B3F8F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dec-bg:#26213D;--dec:#B8AEF0}}
+:root[data-theme="dark"]{--dec-bg:#26213D;--dec:#B8AEF0}
+.toc2{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14.5px;margin-top:20px}
+.toc2 a{text-decoration:none;border-bottom:1px solid var(--rule-2);padding-bottom:1px}
+.toc2 a:hover{border-color:var(--ink)}
+.reasons{max-width:720px;padding-left:1.3em;margin:4px 0 18px}
+.reasons li{margin:8px 0;padding-left:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:1020px;margin-top:10px}
+.three h3{margin:0 0 6px}
+.three p{color:var(--ink-2);margin:0}
+@media (max-width:820px){.three{grid-template-columns:1fr}}
+table.road td:first-child{white-space:nowrap}
+.progress{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 28px;margin:16px 0 20px;max-width:1020px}
+@media (max-width:760px){.progress{grid-template-columns:1fr}}
+.pg-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.pg-n{color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin-top:6px}
+.pg-bar span{display:block;height:100%;background:var(--good)}
+.filters{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:8px 0 4px}
+.flabel{font-size:13px;color:var(--ink-3)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid var(--rule-2);background:transparent;color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cnt{opacity:.65;font-variant-numeric:tabular-nums}
+table.tracker tr.row{cursor:pointer}
+table.tracker th button.sort{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+table.tracker th button.sort::after{content:"\2195";font-size:11px;color:var(--ink-3);opacity:.6}
+table.tracker th[aria-sort="ascending"] button.sort::after{content:"\2191";opacity:1;color:var(--ink)}
+table.tracker th[aria-sort="descending"] button.sort::after{content:"\2193";opacity:1;color:var(--ink)}
+table.tracker th button.sort:hover{color:var(--ink)}
+table.tracker th button.sort:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+table.tracker tr.row:hover td{background:var(--code)}
+table.tracker tr.row:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.caret{display:inline-block;width:1.2em;color:var(--ink-3)}
+.c-id{width:2.6em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.c-size{width:3.2em;color:var(--ink-2)}
+.c-stage{white-space:nowrap;color:var(--ink-2);font-size:13px}
+.c-st{white-space:nowrap}
+tr.detail td{background:var(--code)}
+tr.detail dl{display:grid;grid-template-columns:110px 1fr;gap:6px 16px;margin:6px 0 10px;max-width:840px}
+tr.detail dt{font-weight:600;font-size:13px;color:var(--ink-2)}
+tr.detail dd{margin:0}
+@media (max-width:640px){tr.detail dl{grid-template-columns:1fr}.c-stage,.c-size{display:none}}
+.pill.st-to-do{background:var(--rule);color:var(--ink-2)}
+.pill.st-in-progress{background:var(--warn-bg);color:var(--warn)}
+.pill.st-needs-your-decision{background:var(--dec-bg);color:var(--dec)}
+.pill.st-blocked{background:var(--bad-bg);color:var(--bad)}
+.pill.st-done{background:var(--good-bg);color:var(--good)}
+.pill.st-moved{background:transparent;color:var(--ink-3);border:1px dashed var(--rule-2)}
+.sw-built{background:#F3F0E8;border-color:#8A8373}.sw-change{background:#FBE7C2;border-color:#B7791F}.sw-dead{background:#EEEEEE;border-color:#999999;border-style:dashed}.sw-ext{background:#E3EAF5;border-color:#3D5A80}
+.pill.st-built{background:var(--rule);color:var(--ink-2)}.pill.st-change{background:var(--warn-bg);color:var(--warn)}.pill.st-new{background:var(--good-bg);color:var(--good)}.pill.st-dead{background:transparent;color:var(--ink-3);border:1px dashed var(--rule-2)}
+table.inv td:first-child{font-weight:500}
+table.trust td:first-child{font-family:var(--serif);font-size:15.5px;min-width:220px}
+table.trust td:nth-child(2){white-space:nowrap;color:var(--ink-2);font-size:13px}
+#build h3{margin-top:36px}
+details.appendix{margin-top:56px;border-top:1px solid var(--rule-2);border-bottom:none;padding:0}
+details.appendix>summary{font-family:var(--serif);font-size:clamp(22px,2.8vw,28px);padding:26px 0 8px;cursor:pointer;list-style-position:outside}
+details.appendix>summary .small{display:block;font-family:var(--sans);font-size:13.5px;margin-top:6px}
+</style>
+<style>
+/* Mock kit: scoped to .mock, ids prefixed mk-. Colours are the dashboard's own tokens. */
+.mock{--a-bg:#f3f3ef;--a-card:#ffffff;--a-bg2:#f3f4ef;--a-t:#151515;--a-t2:#404040;--a-t3:#666666;--a-b:#dadbd2;--a-btn:#6d1f2c;--a-btnsh:#3b0f17;--a-amber-bg:#fdf3dd;--a-amber:#9a6a0b;--a-good:#1f7a3f;--a-good-bg:#e5f3ea;--a-bad:#b42318;--a-bad-bg:#fbe9e7;
+  --new:#1f7a3f;--new-bg:rgba(31,122,63,.08);--upd:#b7791f;--upd-bg:rgba(183,121,31,.10);--del:#b42318;
+  font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--a-t);font-size:13px;line-height:1.4}
+.mock h3{margin-top:26px}
+.mock .mk-screen{background:var(--a-bg);border:1px solid var(--rule-2);border-radius:10px;padding:18px 18px 20px;margin:10px 0 6px;overflow:hidden}
+.mock .mk-cap{font-size:12.5px;color:var(--ink-3);margin:0 0 4px}
+.mock .mk-note{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}
+.mock .mk-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+@media (max-width:900px){.mock .mk-pair{grid-template-columns:1fr}}
+.mock .mk-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.mock .mk-hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.mock .mk-sub{margin:0 0 10px;color:var(--a-t2);font-size:13px}
+.mock .mk-card{background:var(--a-card);border:1px solid var(--a-b);border-radius:8px;overflow:hidden}
+.mock .mk-row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--a-b);position:relative}
+.mock .mk-row:first-child{border-top:0}
+.mock .mk-ico{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;background:#444}
+.mock .mk-t{font-size:13.5px;font-weight:500}
+.mock .mk-m{font-size:12.5px;color:var(--a-t3);margin-top:2px}
+.mock .mk-btn{background:var(--a-btn);color:#fff;font-weight:600;font-size:12.5px;padding:7px 12px;border-radius:6px;box-shadow:0 2px 0 var(--a-btnsh);white-space:nowrap;display:inline-block}
+.mock .mk-btn.sec{background:#fff;color:var(--a-t);border:1px solid var(--a-b);box-shadow:0 1px 0 var(--a-b)}
+.mock .mk-badge{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--a-amber-bg);color:var(--a-amber)}
+.mock .mk-ok{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--a-good-bg);color:var(--a-good)}
+.mock .mk-no{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--a-bad-bg);color:var(--a-bad)}
+.mock .mk-bar{height:6px;background:var(--a-b);border-radius:3px;overflow:hidden;margin-top:6px}
+.mock .mk-bar span{display:block;height:100%;background:var(--a-good)}
+.mock .mk-num{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.mock .is-new{background:var(--new-bg);box-shadow:inset 0 0 0 2px var(--new)}
+.mock .is-upd{background:var(--upd-bg);box-shadow:inset 0 0 0 2px var(--upd)}
+.mock .mk-flag{position:absolute;right:8px;top:4px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;color:#fff;z-index:1}
+.mock .mk-flag.n{background:var(--new)}.mock .mk-flag.u{background:var(--upd)}
+.mock .mk-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2);margin:6px 0 2px}
+.mock .mk-legend span{display:inline-flex;align-items:center;gap:6px}
+.mock .mk-sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+/* End-to-end flow: one row of steps, each a screen in the app frame, arrows name the action between. */
+.mock .mk-flow{display:flex;align-items:stretch;overflow-x:auto;padding:4px 2px 14px;margin:10px 0 4px;-webkit-overflow-scrolling:touch;width:calc(100vw - 48px);margin-left:calc(50% - 50vw + 24px)}
+@media (max-width:640px){.mock .mk-flow{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}}
+.mock .mk-step{flex:0 0 430px;display:flex;flex-direction:column}
+@media (max-width:640px){.mock .mk-step{flex-basis:84vw}}
+.mock .mk-stephead{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
+.mock .mk-stepn{font-family:var(--serif);font-size:20px;color:var(--ink-3);line-height:1}
+.mock .mk-stept{font-size:13.5px;font-weight:600;color:var(--ink)}
+.mock .mk-where{font-size:12px;color:var(--ink-3);margin:0 0 6px}
+.mock .mk-arrow{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 6px;font-size:11.5px;line-height:1.3;color:var(--ink-3);text-align:center}
+.mock .mk-arrow::before{content:"\2192";font-size:24px;line-height:1;color:var(--ink-2)}
+.mock .mk-app{flex:1;display:grid;grid-template-columns:104px 1fr;background:var(--a-bg);border:1px solid var(--rule-2);border-radius:10px;overflow:hidden;min-height:320px}
+.mock .mk-nav{background:var(--a-card);border-right:1px solid var(--a-b);padding:10px 6px;font-size:11.5px;display:flex;flex-direction:column;gap:2px}
+.mock .mk-nav b{font-size:12px;padding:2px 6px 8px;color:var(--a-t)}
+.mock .mk-nav span{padding:4px 6px;border-radius:4px;color:var(--a-t3)}
+.mock .mk-nav span.on{background:var(--a-bg2);color:var(--a-t);font-weight:600}
+.mock .mk-main{padding:12px;min-width:0}
+.mock .mk-plain{flex:1;background:var(--a-bg);border:1px solid var(--rule-2);border-radius:10px;padding:14px;min-height:320px}
+.mock .mk-mail{flex:1;background:#fff;border:1px solid var(--rule-2);border-radius:10px;padding:14px;min-height:320px;font-size:13px}
+.mock .mk-mail .mk-from{font-size:12px;color:var(--a-t3);border-bottom:1px solid var(--a-b);padding-bottom:8px;margin-bottom:10px}
+/* App replica parts: page header, section box, sheet table, tabs, side panel, change marks on whole pages. */
+.mock .mk-step.wide{flex-basis:700px}
+.mock .mk-hrow{flex-wrap:wrap}
+.mock .mk-hrow .mk-h{flex:1 1 180px}
+.mock .mk-nav i{font-style:normal;font-size:10.5px;color:var(--a-t3);padding:8px 6px 2px}
+.mock .mk-main{position:relative}
+.mock .mk-pagetag{display:inline-block;margin-bottom:6px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff}
+.mock .mk-pagetag.n{background:var(--new)}.mock .mk-pagetag.u{background:var(--upd)}
+.mock .mk-ph{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.mock .mk-psub{font-size:12px;color:var(--a-t3);margin:2px 0 10px}
+.mock .mk-sec{background:var(--a-card);border:1px solid var(--a-b);border-radius:8px;padding:10px;margin:8px 0;position:relative}
+.mock .mk-sec.is-new{box-shadow:inset 0 0 0 2px var(--new)}
+.mock .mk-sec.is-upd{box-shadow:inset 0 0 0 2px var(--upd)}
+.mock .mk-flag.in{position:static;display:inline-block;margin-left:6px;vertical-align:1px}
+.mock .mk-dim{font-size:11.5px;color:var(--a-t3);border:1px solid var(--a-b);border-radius:8px;padding:10px;margin-top:8px;background:var(--a-bg2)}
+.mock .mk-tabs{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--a-b);border-radius:6px;overflow:hidden;margin:6px 0 8px;font-size:11.5px;background:#fff}
+.mock .mk-tabs span,.mock .mk-tabs b{padding:4px 9px;border-right:1px solid var(--a-b);color:var(--a-t3)}
+.mock .mk-tabs b{background:var(--a-btn);color:#fff;font-weight:600}
+.mock table.mk-sheet{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--a-b);font-size:11.5px}
+.mock table.mk-sheet th{background:var(--a-bg2);color:var(--a-t2);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--a-b);text-align:left}
+.mock table.mk-sheet td{padding:5px 6px;border-bottom:1px solid var(--a-b);vertical-align:middle}
+.mock table.mk-sheet .mk-btn{font-size:11px;padding:4px 8px;white-space:nowrap}
+.mock table.mk-sheet tr.mk-g td{background:var(--a-bg2);font-weight:700;color:var(--a-t)}
+.mock table.mk-sheet tr.is-new td{background:var(--new-bg)}
+.mock table.mk-sheet tr.is-upd td{background:var(--upd-bg)}
+.mock table.mk-sheet tr.mk-g.is-new td{background:var(--new-bg);box-shadow:inset 0 2px 0 var(--new)}
+.mock table.mk-sheet tr.mk-g.is-upd td{background:var(--upd-bg);box-shadow:inset 0 2px 0 var(--upd)}
+.mock .mk-pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--a-bg2);color:var(--a-t2);border:1px solid var(--a-b);white-space:nowrap}
+.mock .mk-pill.p{background:var(--a-good-bg);color:var(--a-good);border-color:transparent}
+.mock .mk-panel{background:#fff;border:1px solid var(--a-b);border-radius:8px;padding:12px}
+.mock .mk-dl{display:grid;grid-template-columns:60px 1fr;gap:3px 10px;font-size:12px;margin:8px 0}
+.mock .mk-dl dt{font-weight:600;color:var(--a-t2)}.mock .mk-dl dd{margin:0}
+.mock .mk-sub2{font-size:12px;font-weight:700;margin-bottom:6px}
+.mock .mk-track{font-size:12px;color:var(--a-t2)}
+.mock .mk-row.is-new{background:var(--new-bg)}.mock .mk-row.is-upd{background:var(--upd-bg)}
+.matrix .cell-p{color:var(--warn)}.matrix .cell-x{color:var(--ink-3)}
+.key .cell-y,.key .cell-p,.key .cell-n{font-size:15px}.key .cell-p{color:var(--warn)}.key .cell-y{color:var(--good)}.key .cell-n{color:var(--bad)}
+table.trk th{font-size:12px;white-space:normal;vertical-align:bottom}table.trk td{font-size:15px}table.trk td:first-child{font-size:13.5px;white-space:nowrap}
+.mock .mk-diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
+.mock .mk-diff>div{background:#fff;border:1px solid var(--a-b);border-radius:6px;padding:8px}
+.mock .mk-diff p{margin:4px 0}
+.mock ins{text-decoration:none;background:var(--a-good-bg);color:var(--a-good);font-weight:600;padding:0 2px;border-radius:2px}
+.mock .mk-gstrip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#fff;border:1px solid var(--a-b);border-radius:8px;padding:9px 12px;margin-top:8px;font-size:12px}
+.mock .mk-gstrip b{color:var(--a-good)}.mock .mk-gstrip span{color:var(--a-t2)}.mock .mk-gstrip .more{margin-left:auto;font-weight:600;color:var(--a-t)}
+/* First days: day bars, four tiles, two columns, engine pills. */
+.mock .mk-kpis.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:760px){.mock .mk-kpis.four{grid-template-columns:repeat(2,1fr)}}
+.mock .mk-days{display:flex;align-items:flex-end;gap:4px;height:56px}
+.mock .mk-days span{flex:1;background:var(--a-good);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+.mock .mk-dayl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--a-t3);margin-top:3px}
+.mock .mk-cols{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+@media (max-width:760px){.mock .mk-cols{grid-template-columns:1fr}}
+.mock .mk-cols .mk-sec{margin:0 0 8px}
+.mock .mk-epills{display:flex;flex-wrap:wrap;gap:6px}
+.mock .mk-epills span{font-size:12px;background:var(--a-good-bg);color:var(--a-good);border-radius:999px;padding:3px 10px}
+.mock .mk-epills b{font-weight:800;margin-right:3px}
+/* Results sheet: step cells, totals row, more row. */
+.mock .mk-step.xwide{flex-basis:1180px}
+.mock .mk-step .mk-app.full{max-width:none;margin:0}
+.mock table.mk-rs td{white-space:nowrap}
+.mock table.mk-rs tr.mk-tot td{background:var(--a-good-bg);color:var(--a-good)}
+.mock table.mk-rs tr.mk-more td{color:var(--a-t3);font-style:italic}
+.mock .mk-c{font-variant-numeric:tabular-nums}.mock .mk-c.ok{color:var(--a-good);font-weight:600}.mock .mk-c.no{color:var(--a-b)}
+/* One grammar: the 8-step strip, step-coloured headers, side panel on the same page. */
+.mock .mk-rhead{display:flex;align-items:baseline;gap:14px;margin:6px 0 10px}
+.mock .mk-rhead .mk-bs{margin:0;font-size:15px}
+.mock .mk-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:4px}
+.mock .mk-strip .c{background:#fff;border:1px solid var(--a-b);border-top:3px solid #7fb893;border-radius:6px;padding:7px 8px;position:relative;min-width:0}
+.mock .mk-strip .c.did{border-top-color:#b9b5a8}.mock .mk-strip .c.got{border-top-color:#145a2e}
+.mock .mk-strip .c .n{font-size:10.5px;color:var(--a-t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock .mk-strip .c .v{font-size:18px;font-weight:800;color:var(--a-good);font-variant-numeric:tabular-nums;line-height:1.2}
+.mock .mk-strip .c.did .v{color:var(--a-t2)}.mock .mk-strip .c.got .v{color:#145a2e}
+.mock .mk-strip .c.empty .v{color:var(--a-b)}
+.mock .mk-strip .c .s{font-size:10px;color:var(--a-t3);line-height:1.3;margin-top:2px}
+.mock .mk-strip.v{grid-template-columns:repeat(4,1fr)}
+.mock .mk-stamp.sm{font-size:9.5px;padding:1px 6px;margin-top:4px}
+.mock table.mk-rs th{border-top:3px solid #7fb893}.mock table.mk-rs th:first-child{border-top-color:transparent}
+.mock table.mk-rs th.did{border-top-color:#b9b5a8}.mock table.mk-rs th.got{border-top-color:#145a2e}
+.mock table.mk-rs tr.mk-dim td{color:var(--a-t3)}
+.mock .mk-split2{display:grid;grid-template-columns:1fr 330px;gap:10px;align-items:start}
+.mock .mk-side{background:#fff;border:1px solid var(--a-b);border-radius:10px;padding:12px;margin-top:10px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.mock .mk-why{display:flex;flex-direction:column;gap:4px;font-size:12px}
+/* Gain ladder: two-number hero, rungs, per-fix steps, row dots. */
+.mock .mk-hero.one{grid-template-columns:1fr}
+.mock .mk-hero.two{grid-template-columns:200px 200px 1fr}
+@media (max-width:860px){.mock .mk-hero.two{grid-template-columns:1fr 1fr}}
+.mock .mk-ladder{display:flex;flex-direction:column-reverse;gap:4px}
+.mock .mk-rung{display:grid;grid-template-columns:230px 1fr 44px 210px;gap:10px;align-items:center;padding:5px 6px;border-radius:6px;font-size:12px}
+.mock .mk-rung .l b{display:block;font-size:12.5px}.mock .mk-rung .l span{font-size:10.5px;color:var(--a-t3)}
+.mock .mk-rung .b{height:12px;background:var(--a-bg2);border-radius:3px;overflow:hidden}.mock .mk-rung .b span{display:block;height:100%;background:#7fb893}
+.mock .mk-rung.top .b span{background:var(--a-good)}.mock .mk-rung.top{background:var(--a-good-bg)}
+.mock .mk-rung .n{font-weight:800;color:var(--a-good);text-align:right;font-variant-numeric:tabular-nums}
+.mock .mk-rung .e{font-size:11px;color:var(--a-t3)}
+@media (max-width:860px){.mock .mk-rung{grid-template-columns:150px 1fr 40px}.mock .mk-rung .e{display:none}}
+.mock .mk-ladder.c .mk-rung{grid-template-columns:170px 1fr 50px}
+.mock .mk-steps{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}
+@media (max-width:860px){.mock .mk-steps{grid-template-columns:repeat(4,1fr)}}
+.mock .mk-steps .s{background:#fff;border:1px solid var(--a-b);border-radius:6px;padding:7px;font-size:11px;display:flex;flex-direction:column;gap:2px}
+.mock .mk-steps .s .d{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--a-bg2);color:var(--a-t3)}
+.mock .mk-steps .s.ok{background:var(--a-good-bg);border-color:#bfe0c9}.mock .mk-steps .s.ok .d{background:var(--a-good);color:#fff}
+.mock .mk-steps .s.half .d{background:#7fb893;color:#fff}
+.mock .mk-steps .s .w{color:var(--a-t3);font-size:10.5px}
+.mock .mk-dots{display:inline-flex;gap:3px;vertical-align:-1px;margin-right:4px}
+.mock .mk-dots i{width:8px;height:8px;border-radius:50%;background:var(--a-b)}.mock .mk-dots i.ok{background:var(--a-good)}.mock .mk-dots i.half{background:#7fb893}
+.mock > .mk-mail{max-width:560px}
+/* 2-second hero: big number, proof stamp, lift chart, split, sentence, ring, engine cards, wins, folds. */
+.mock .mk-hero{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:center;background:#fff;border:1px solid var(--a-b);border-radius:10px;padding:16px;margin:8px 0 10px}
+@media (max-width:760px){.mock .mk-hero{grid-template-columns:1fr}}
+.mock .mk-big{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mock .mk-big.up{color:var(--a-good)}.mock .mk-big.neutral{color:var(--a-t)}.mock .mk-big.sm{font-size:30px;vertical-align:-4px;margin-right:4px}
+.mock .mk-bs{font-size:15px;font-weight:600;line-height:1.35;margin:6px 0 8px;color:var(--a-t)}
+.mock .mk-stamp{display:inline-block;font-size:11.5px;font-weight:700;color:var(--a-good);background:var(--a-good-bg);border:1px solid #bfe0c9;border-radius:999px;padding:3px 10px}
+.mock .mk-stamp.early{color:var(--a-amber);background:var(--a-amber-bg);border-color:#f1d9a6}
+.mock .mk-mini{font-size:11.5px;color:var(--a-t3);margin-top:8px}
+.mock svg.mk-chart.lift .area{fill:rgba(31,122,63,.14)}
+.mock svg.mk-chart .al{fill:var(--a-good);font-size:11.5px;font-weight:700;font-family:Inter,sans-serif}
+.mock .mk-folds{background:#fff;border:1px solid var(--a-b);border-radius:8px;margin-top:10px}
+.mock .mk-fold{display:grid;grid-template-columns:140px 1fr 14px;gap:10px;padding:9px 12px;border-top:1px solid var(--a-b);font-size:12.5px;align-items:center}
+.mock .mk-fold:first-child{border-top:0}.mock .mk-fold .t{font-weight:600}.mock .mk-fold .s{color:var(--a-t3)}.mock .mk-fold .c{color:var(--a-t3);font-size:16px}
+.mock .mk-split{display:grid;grid-template-columns:1fr 40px 1.3fr;align-items:center;gap:8px;margin:8px 0}
+.mock .mk-split>div:not(.arrow){background:#fff;border:1px solid var(--a-b);border-radius:10px;padding:14px}
+.mock .mk-split .k{font-size:11.5px;color:var(--a-t3)}.mock .mk-split .v{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.mock .mk-split .then .v{color:#9c978a}.mock .mk-split .now .v{color:var(--a-good);font-size:56px}.mock .mk-split .s{font-size:12px;color:var(--a-t2);margin-bottom:6px}
+.mock .mk-split .arrow{font-size:28px;color:var(--a-good);text-align:center}
+.mock .mk-sentence{font-size:21px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin:8px 0 10px;color:var(--a-t)}
+.mock .mk-sentence mark.g{background:var(--a-good-bg);color:var(--a-good);padding:0 4px;border-radius:4px}
+.mock .mk-ringrow{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--a-b);border-radius:10px;padding:14px;margin:8px 0}
+.mock svg.mk-ring circle{fill:none;stroke-width:13;stroke-linecap:round}
+.mock svg.mk-ring .bg{stroke:var(--a-bg2)}.mock svg.mk-ring .now{stroke:var(--a-good)}.mock svg.mk-ring .was{stroke:#b9b5a8}
+.mock svg.mk-ring .rv{font-size:30px;font-weight:800;text-anchor:middle;fill:var(--a-t);font-family:Inter,sans-serif}
+.mock svg.mk-ring .rl{font-size:11px;text-anchor:middle;fill:var(--a-t3);font-family:Inter,sans-serif}
+.mock .mk-answer{background:#fff;border:1px solid var(--a-b);border-radius:10px;padding:14px;margin:8px 0}
+.mock .mk-answer .q{font-size:15px;font-weight:700;margin-bottom:8px}.mock .mk-answer .mk-diff{font-size:13px}
+.mock .mk-ecards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+@media (max-width:760px){.mock .mk-ecards{grid-template-columns:repeat(2,1fr)}}
+.mock .mk-ecard{background:#fff;border:1px solid var(--a-b);border-radius:10px;padding:12px}
+.mock .mk-ecard .n{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.mock .mk-ecard .v{font-size:30px;font-weight:800;margin:6px 0 2px}.mock .mk-ecard .v.up{color:var(--a-good)}.mock .mk-ecard .s{font-size:11.5px;color:var(--a-t3)}
+.mock .mk-wins{background:#fff;border:1px solid var(--a-b);border-radius:10px}
+.mock .mk-win{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--a-b)}
+.mock .mk-win:first-child{border-top:0}
+.mock .mk-ico.g{background:var(--a-good)}
+/* Full-page variations: KPI tiles, segmented control, waterfall, annotated chart, timeline, grid, question cards. */
+.mock .mk-app.full{max-width:980px;min-height:0;margin:8px 0 26px}
+.mock .mk-app.full .mk-pagetag{position:static;display:inline-block;margin-bottom:6px}
+.mock .mk-seg{display:inline-flex;border:1px solid var(--a-b);border-radius:6px;overflow:hidden;font-size:11.5px;background:#fff}
+.mock .mk-seg b,.mock .mk-seg span{padding:4px 10px}.mock .mk-seg b{background:var(--a-btn);color:#fff}.mock .mk-seg span{color:var(--a-t3);border-left:1px solid var(--a-b)}
+.mock .mk-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 8px}
+@media (max-width:760px){.mock .mk-kpis{grid-template-columns:repeat(2,1fr)}}
+.mock .mk-kpi{background:#fff;border:1px solid var(--a-b);border-radius:8px;padding:9px 10px}
+.mock .mk-kl{font-size:11px;color:var(--a-t3)}.mock .mk-kv{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.mock .mk-kd{font-size:12px;font-weight:700}.mock .mk-kd.up{color:var(--a-good)}.mock .mk-kd.down{color:var(--a-bad)}
+.mock .mk-kb{font-size:10.5px;color:var(--a-t3);margin-top:2px}
+.mock .mk-eng{display:grid;grid-template-columns:22px 150px 1fr 110px;gap:8px;align-items:center;padding:5px 0;font-size:12px}
+.mock .mk-eb{position:relative;height:8px;background:var(--a-bg2);border-radius:4px;overflow:hidden}
+.mock .mk-eb .b{position:absolute;left:0;top:0;bottom:0;background:#b9b5a8}.mock .mk-eb .a{position:absolute;top:0;bottom:0;background:var(--a-good)}
+.mock .mk-ev{text-align:right;font-variant-numeric:tabular-nums}
+.mock .mk-wf{display:grid;grid-template-columns:230px 1fr 40px;gap:10px;align-items:center;padding:4px 0;font-size:12px}
+.mock .mk-wf.tot{border-top:1px solid var(--a-b);margin-top:4px;padding-top:7px;font-weight:700}
+.mock .mk-wt{position:relative;height:14px;background:var(--a-bg2);border-radius:3px}
+.mock .mk-wt span{position:absolute;top:0;bottom:0;border-radius:3px}
+.mock .mk-wt .f,.mock .mk-wleg i.f{background:var(--a-good)}.mock .mk-wt .o,.mock .mk-wleg i.o{background:#c9a24a}.mock .mk-wt .u,.mock .mk-wleg i.u{background:#b9b5a8}.mock .mk-wt .t{background:var(--a-btn)}
+.mock .mk-wleg i.c{background:#b9b5a8}
+.mock .mk-wv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.mock .mk-wv.f{color:var(--a-good)}.mock .mk-wv.o{color:#9a6a0b}
+.mock .mk-wleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:var(--a-t3);margin-top:8px}
+.mock .mk-wleg span{display:inline-flex;align-items:center;gap:5px}.mock .mk-wleg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.mock svg.mk-chart{width:100%;height:auto;display:block}
+.mock svg.mk-chart .ax{stroke:var(--a-b)}.mock svg.mk-chart .ln{fill:none;stroke:var(--a-good);stroke-width:2.5}
+.mock svg.mk-chart .ctl{fill:none;stroke:#b9b5a8;stroke-width:2;stroke-dasharray:5 4}
+.mock svg.mk-chart .pl{stroke-width:1;stroke-dasharray:3 3}.mock svg.mk-chart .pl.f{stroke:var(--a-good)}.mock svg.mk-chart .pl.o{stroke:#c9a24a}
+.mock svg.mk-chart .pc.f{fill:var(--a-good)}.mock svg.mk-chart .pc.o{fill:#c9a24a}
+.mock svg.mk-chart .pt{fill:#fff;font-size:9.5px;font-weight:700;text-anchor:middle;font-family:Inter,sans-serif}
+.mock svg.mk-chart .lb{fill:var(--a-t3);font-size:10.5px;font-family:Inter,sans-serif}.mock svg.mk-chart .lb.strong{fill:var(--a-good);font-weight:700;font-size:12px}
+.mock .mk-chips{display:flex;gap:6px;margin:6px 0 10px;font-size:11.5px}
+.mock .mk-chips b,.mock .mk-chips span{padding:3px 10px;border-radius:999px;border:1px solid var(--a-b);background:#fff;color:var(--a-t2)}.mock .mk-chips b{background:var(--a-t);color:#fff;border-color:var(--a-t)}
+.mock .mk-tl{position:relative;padding-left:4px}
+.mock .mk-tli{display:grid;grid-template-columns:56px 14px 1fr;gap:8px;align-items:start;padding:5px 0;position:relative}
+.mock .mk-tli .d{font-size:11px;color:var(--a-t3);text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+.mock .mk-tli .dot{width:10px;height:10px;border-radius:50%;margin-top:4px;background:#b9b5a8;position:relative;z-index:1}
+.mock .mk-tli::before{content:"";position:absolute;left:73px;top:0;bottom:0;width:1px;background:var(--a-b)}
+.mock .mk-tli.f .dot{background:var(--a-good)}.mock .mk-tli.o .dot{background:#c9a24a}.mock .mk-tli.a .dot{background:#3d5a80}.mock .mk-tli.w .dot{background:var(--a-btn)}.mock .mk-tli.j .dot{background:var(--a-t)}
+.mock table.mk-grid td{font-size:12px;padding:8px 6px}.mock table.mk-grid .up{color:var(--a-good);font-weight:600;font-variant-numeric:tabular-nums}
+.mock .mk-qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:760px){.mock .mk-qs{grid-template-columns:1fr}}
+.mock .mk-q{background:#fff;border:1px solid var(--a-b);border-radius:8px;padding:10px}
+.mock .mk-qa{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:12.5px}
+.mock .mk-qa .was{color:var(--a-t3);text-decoration:line-through}.mock .mk-qa .arr{color:var(--a-t3)}
+.mock .mk-qa .now{font-weight:700;padding:1px 7px;border-radius:4px}.mock .mk-qa .now.p{background:var(--a-good-bg);color:var(--a-good)}.mock .mk-qa .now.o{background:var(--a-amber-bg);color:var(--a-amber)}
+</style>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Leapfrog · version 1 · 14 December 2026</div>
+  <h1>Fireworks Ultra-fast Buildathon <mark>submission</mark></h1>
+  <p class="lede">Leapfrog finishes a Pydantic v1 → v2 upgrade with a swarm of open-weight models on Fireworks, and keeps nothing the repo's own tests reject.</p>
+  <nav class="toc2">
+    <a href="#method">Today → with Leapfrog</a>
+    <a href="#build">How it's built</a>
+    <a href="#open">Open-weight only</a>
+    <a href="#bench">Benchmark method</a>
+    <a href="#results">Results</a>
+    <a href="#form">Form answers</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#tracker">Task tracker</a>
+    <a href="#evidence">Evidence</a>
+  </nav>
+</header>
+
+<section id="method" class="first">
+  <h2>Today → with Leapfrog</h2>
+  <ul class="key">
+    <li><span class="sw sw-bad"></span>Today, missing or wrong</li>
+    <li><span class="sw sw-same"></span>Works today, no change</li>
+    <li><span class="sw sw-fwd"></span>With Leapfrog</li>
+  </ul>
+  <figure>
+    <div class="dia dia-wide"><pre class="mermaid">
+flowchart LR
+  subgraph S1["1 · Suite"]
+    direction TB
+    T1["Today&lt;br/&gt;green on Pydantic v1"]:::same
+    F1["With Leapfrog&lt;br/&gt;v1-passing tests = the suite"]:::same
+    T1 --> F1
+  end
+  subgraph S2["2 · Codemod"]
+    direction TB
+    T2["Today&lt;br/&gt;bump-pydantic, then red tests"]:::bad
+    F2["With Leapfrog&lt;br/&gt;runs first; its score is the bar"]:::same
+    T2 --> F2
+  end
+  subgraph S3["3 · The rest"]
+    direction TB
+    T3["Today&lt;br/&gt;hand work, file by file, for weeks"]:::bad
+    F3["With Leapfrog&lt;br/&gt;one worker per file, 32 calls in flight"]:::fwd
+    T3 --> F3
+  end
+  subgraph S4["4 · Trust"]
+    direction TB
+    T4["Today&lt;br/&gt;review by eye"]:::bad
+    F4["With Leapfrog&lt;br/&gt;kept only if tests pass; patch only when all green"]:::fwd
+    T4 --> F4
+  end
+  S1 --> S2 --> S3 --> S4
+  classDef bad fill:#F8E4E1,stroke:#B0372B,color:#17140C,stroke-width:1.5px
+  classDef same fill:#F3F0E8,stroke:#8A8373,color:#17140C
+  classDef fwd fill:#D8F0DF,stroke:#1D7446,color:#17140C,stroke-width:2px
+  style S1 fill:#FFFFFF,stroke:#D6CFBF
+  style S2 fill:#FFFFFF,stroke:#D6CFBF
+  style S3 fill:#FFFFFF,stroke:#D6CFBF
+  style S4 fill:#FFFFFF,stroke:#D6CFBF
+</pre></div>
+    <figcaption class="small">The problem: the official codemod does the mechanical part and stops; on every benchmark repo the suite is still red after it.<span class="src">bench/repos.toml:3-4 · high</span></figcaption>
+  </figure>
+</section>
+
+<section id="build">
+  <h2>How it's built</h2>
+  <ul class="key">
+    <li><span class="sw sw-built"></span>Built and stays</li>
+    <li><span class="sw sw-change"></span>Changed for the submission</li>
+    <li><span class="sw sw-ext"></span>Outside service</li>
+  </ul>
+  <figure>
+    <div class="dia dia-wide"><pre class="mermaid">
+flowchart TB
+  CLI["leapfrog run · bench · serve&lt;br/&gt;cli.py"]:::change --> OW["open-weight check&lt;br/&gt;pricing.check_open_weight"]:::change
+  OW --> R["runner.py"]:::built
+  R --> WS["clone or copy&lt;br/&gt;workspace.py"]:::built --> SB["two venvs, v1 and v2&lt;br/&gt;sandbox.py"]:::built
+  SB --> CM["bump-pydantic&lt;br/&gt;codemod.py"]:::built --> EN["swarm, rounds, merge&lt;br/&gt;engine.py"]:::built
+  EN --> M["spend cap&lt;br/&gt;meter.py + Budget"]:::built --> FW["Fireworks&lt;br/&gt;GLM-5.3 serverless"]:::ext
+  EN --> G["no weakened tests&lt;br/&gt;guard.py"]:::built --> T["suite on a private copy&lt;br/&gt;pytest in the v2 venv"]:::built
+  T --> EN
+  EN --> P["patch only when green&lt;br/&gt;+ scorecard.json"]:::built
+  EN --> V["terminal + live grid&lt;br/&gt;tui.py · web/"]:::built
+  GH["GitHub · PyPI"]:::ext --> WS
+  classDef built fill:#F3F0E8,stroke:#8A8373,color:#17140C
+  classDef change fill:#FBE7C2,stroke:#B7791F,color:#17140C,stroke-width:2px
+  classDef ext fill:#E3EAF5,stroke:#3D5A80,color:#17140C
+</pre></div>
+    <figcaption class="small">Python 3.12, httpx, uv. Tests never call a model; CI has no key.</figcaption>
+  </figure>
+</section>
+
+<section id="open">
+  <h2>How open-weight-only is enforced</h2>
+  <div class="tbl"><table>
+    <tr><th>Rule</th><th>Where</th><th>Confidence</th></tr>
+    <tr><td>Default model is <code>accounts/fireworks/models/glm-5p3</code> for first attempts and retries</td><td><span class="src">src/leapfrog/cli.py:27</span></td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Every run checks <code>--model</code> and <code>--escalate-model</code> against a verified list before any work</td><td><span class="src">src/leapfrog/cli.py:94, 191</span></td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Each listed model names the Hugging Face repo its Fireworks page links</td><td><span class="src">src/leapfrog/pricing.py:48</span></td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td><code>auto</code> (Nexus Auto) is refused; <code>--allow-router</code> runs it with a warning that the run is not open-weight-only</td><td><span class="src">src/leapfrog/pricing.py:76</span></td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Models with no public weights (qwen4-max) are refused even with <code>--allow-router</code></td><td><span class="src">tests/test_pricing.py</span></td><td><span class="pill p-good">high</span></td></tr>
+  </table></div>
+  <h3>Verified models (read 14 Dec 2026)</h3>
+  <div class="tbl"><table>
+    <tr><th>Fireworks id</th><th>Weights</th><th>USD / 1M in · out</th><th>Source</th></tr>
+    <tr><td><b>glm-5p3</b> (default)</td><td>zai-org/GLM-5.3</td><td>1.40 · 4.40</td><td><span class="src">fireworks.ai/models/fireworks/glm-5p3</span></td></tr>
+    <tr><td>kimi-k3</td><td>moonshotai/Kimi-K3</td><td>3.00 · 15.00</td><td><span class="src">fireworks.ai/models/fireworks/kimi-k3</span></td></tr>
+    <tr><td>deepseek-v4p1-flash</td><td>deepseek-ai/DeepSeek-V4.1-Flash</td><td>0.30 · 1.20</td><td><span class="src">fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash</span></td></tr>
+    <tr><td>minimax-m3</td><td>MiniMaxAI/MiniMax-M3</td><td>0.30 · 1.20</td><td><span class="src">fireworks.ai/models/fireworks/minimax-m3</span></td></tr>
+    <tr><td>gpt-oss-120b</td><td>openai/gpt-oss-120b</td><td>0.15 · 0.60</td><td><span class="src">fireworks.ai/models/fireworks/gpt-oss-120b (page says on-demand, not serverless)</span></td></tr>
+  </table></div>
+  <p class="small">Why GLM-5.3: tied first among open-weight models on DeepSWE v1.1 with Kimi K3, at under a third of K3's output price.<span class="src">developersdigest.tech/models/best-for/coding/open-weights; fireworks.ai/pricing · moderate (third-party leaderboard)</span></p>
+</section>
+
+<section id="bench">
+  <h2>Benchmark method</h2>
+  <div class="tbl"><table>
+    <tr><th>Step</th><th>What</th><th>Source</th></tr>
+    <tr><td>Repos</td><td>5 public repos pinned at their last Pydantic v1 commit</td><td><span class="src">bench/repos.toml</span></td></tr>
+    <tr><td>Suite</td><td>Tests green on Pydantic 1.10.27 / Python 3.12; failing-on-v1 tests deselected</td><td><span class="src">bench/repos.toml:3-5</span></td></tr>
+    <tr><td>Bar</td><td>Suite pass rate on Pydantic 2.14 after bump-pydantic 0.8.0</td><td><span class="src">src/leapfrog/codemod.py</span></td></tr>
+    <tr><td>Score</td><td>Share of the suite passing after Leapfrog vs after the codemod alone, summed over repos</td><td><span class="src">src/leapfrog/report.py:18</span></td></tr>
+    <tr><td>Limits</td><td>5 rounds, 3 attempts per file, 32 calls in flight, <code>--max-usd 10</code> shared across repos</td><td><span class="src">src/leapfrog/engine.py:33-35</span></td></tr>
+    <tr><td>Cost cap</td><td>Each call reserves its worst case before it is sent; no call that could cross the cap is sent</td><td><span class="src">src/leapfrog/pricing.py:108, meter.py:32</span></td></tr>
+  </table></div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <div class="tbl"><table>
+    <tr><th>Repo</th><th>Tests</th><th>Codemod alone</th><th>Leapfrog</th><th>Files kept</th><th>Swarm s</th><th>USD</th><th>Patch</th><th>Run</th></tr>
+    <tr><td>tinyshop (fixture)</td><td>10</td><td>0.0%</td><td>100.0%</td><td>3/3</td><td>1.8</td><td>$0.0000</td><td>written</td><td><span class="pill p-warn">fake model · CI</span></td></tr>
+    <!-- REAL-RESULTS:BEGIN -->
+    <tr><td>pydantic-sqlalchemy</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
+    <tr><td>fastapi-utils</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
+    <tr><td>geojson-pydantic</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
+    <tr><td>pydantic-cli</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
+    <tr><td>openapi-schema-pydantic</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
+    <!-- REAL-RESULTS:END -->
+  </table></div>
+  <p class="small">Fake row: the built-in deterministic model, no API call; its 6 calls (9,461 in + 1,024 out tokens) would cost $0.0178 at GLM-5.3 prices. Real rows: written by <code>scripts/real-run.sh</code>.<span class="src">film/capture/fake-run.txt, film/capture/scorecard.json (14 Dec 2026) · high</span></p>
+</section>
+
+<section id="form">
+  <h2>Form answers</h2>
+  <div class="tbl"><table>
+    <tr><th>Field</th><th>Answer</th></tr>
+    <tr><td>Track</td><td>Indie · open-weight models only</td></tr>
+    <tr><td>Tagline (≤100)</td><td>A Pydantic v2 upgrade that finishes while you watch, verified by your own tests.</td></tr>
+    <tr><td>Description</td><td>Every Python team has an upgrade stuck in "next sprint". Pydantic v1 to v2 is the classic: the official codemod does the mechanical part, then leaves a red test suite and hundreds of files of hand work. Leapfrog starts where the codemod stops. It builds two isolated environments, records which tests pass on v1, runs bump-pydantic, then sends every file that still needs work to its own worker on GLM-5.3, an open-weight model served by Fireworks, 32 calls at once. A change is kept only if it is valid Python, weakens no test, and breaks no passing test on a private copy of the repo. Kept changes merge, failures retry with the test output, and a patch is written only when the whole suite passes. A hard spend cap holds even with every worker in flight. The result is one number: tests passing after Leapfrog against the codemod alone. [REAL_PCT vs CODEMOD_PCT across 5 repos: real run pending]</td></tr>
+    <tr><td>Tech used</td><td>Fireworks serverless (GLM-5.3, open weights) · Python 3.12 · httpx · uv · bump-pydantic · pytest · a stdlib web view</td></tr>
+    <tr><td>Demo film</td><td>film/ · draft out/leapfrog-draft-1080p.mp4 (silent, synth score; voice pending)</td></tr>
+  </table></div>
+  <p class="small">Description: 150 words without the bracketed result.</p>
+</section>
+
+<section id="decisions">
+  <h2>Decisions needed from you</h2>
+  <div class="tbl"><table>
+    <tr><th>#</th><th>Question</th><th>Options</th><th>Recommended</th></tr>
+    <tr><td class="w-id">D-1</td><td>Retry model after a failed test run</td><td>GLM-5.3 again, with the test output · Kimi K3 (open, 3.4× output price)</td><td><span class="pill p-good">GLM-5.3 again</span></td></tr>
+    <tr><td class="w-id">D-2</td><td>Repo visibility for judging</td><td>Make public before the form · keep private, share access</td><td><span class="pill p-good">Check the rules on 18 Dec</span></td></tr>
+    <tr><td class="w-id">D-3</td><td>Film voice</td><td>ElevenLabs Rachelle after the real run · silent with captions</td><td><span class="pill p-good">Voice after the real run</span></td></tr>
+  </table></div>
+</section>
+
+<section id="tracker">
+  <h2>Task tracker</h2>
+  <div class="progress" id="progress" aria-live="polite"></div>
+  <div class="filters" role="group" aria-label="Filter tasks">
+    <span class="flabel">Stage</span>
+    <div class="chips" id="stageChips"></div>
+    <span class="flabel">Status</span>
+    <div class="chips" id="statusChips"></div>
+  </div>
+  <div class="tbl"><table class="tracker">
+    <thead><tr><th class="c-id" aria-sort="none"><button type="button" class="sort" data-sort="id">#</button></th><th aria-sort="none"><button type="button" class="sort" data-sort="t">Task</button></th><th class="c-stage" aria-sort="none"><button type="button" class="sort" data-sort="s">Stage</button></th><th class="c-size" aria-sort="none"><button type="button" class="sort" data-sort="size">Size</button></th><th class="c-st" aria-sort="none"><button type="button" class="sort" data-sort="st">Status</button></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="small" id="updated"></p>
+  <p class="small">Click a task for what, why, how and done-when. Size: S about a day, M 2–4 days, L a week or more.</p>
+</section>
+
+<section id="evidence">
+  <details class="appendix">
+    <summary>Evidence and risks<span class="small">Every claim with its source and confidence.</span></summary>
+    <ul class="ruled">
+      <li><b>glm-5p3 exists, serverless, $1.40 / $4.40, weights at zai-org/GLM-5.3</b>: high · <span class="src">https://fireworks.ai/models/fireworks/glm-5p3, read 14 Dec 2026</span></li>
+      <li><b>Nexus Auto's model pool is not documented</b>: moderate · <span class="src">https://fireworks.ai/pricing mentions no router list, read 14 Dec 2026</span></li>
+      <li><b>qwen4-max page links no weights or license</b>: high · <span class="src">https://fireworks.ai/models/fireworks/qwen4-max</span></li>
+      <li><b>GLM-5.3 tied first open-weight on DeepSWE v1.1 (69%) with Kimi K3</b>: moderate · <span class="src">developersdigest.tech/models/best-for/coding/open-weights (third party)</span></li>
+      <li><b>Fake run: 0/10 → 10/10, 2 rounds, 6 calls</b>: high · <span class="src">film/capture/fake-run.txt</span></li>
+      <li><b>Risk: real repos score far below the fixture</b> · the score is reported as measured; the write-up shows only real numbers in real rows</li>
+      <li><b>Risk: $10 cap stops the run early</b> · scorecard marks <code>stopped by cap</code>; rerun only the unfinished repos with <code>--only</code></li>
+      <li><b>Risk: Fireworks renames or reprices a model</b> · unknown ids fail before any work (fatal 404 in providers/fireworks.py); prices re-read before the run</li>
+    </ul>
+  </details>
+  <div class="foot">
+    Leapfrog · the Fireworks Ultra-fast Buildathon write-up
+    <span class="src">Source: docs/submission.html</span>
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  var nodes = Array.prototype.filter.call(document.querySelectorAll('pre.mermaid'), function (el) {
+    return !el.getAttribute('data-processed') && !el.querySelector('svg');
+  });
+  if (!nodes.length || !window.mermaid) return;
+  try {
+    window.mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict', fontFamily: 'Inter, -apple-system, Segoe UI, Roboto, sans-serif', er: { minEntityWidth: 190 } });
+    var widen = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.dia-wide svg'), function (svg) {
+        var vb = svg.viewBox && svg.viewBox.baseVal;
+        var w = (vb && vb.width) ? vb.width + 'px' : svg.style.maxWidth;
+        if (w) { svg.style.width = w; svg.style.maxWidth = 'none'; svg.style.height = 'auto'; svg.removeAttribute('height'); svg.setAttribute('data-w', w); }
+        var box = svg.closest('.dia-wide');
+        if (box && !box.previousElementSibling || (box && !box.previousElementSibling.classList.contains('dia-bar'))) {
+          var bar = document.createElement('div'); bar.className = 'dia-bar';
+          var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Fit to screen';
+          btn.setAttribute('aria-pressed', 'false');
+          btn.addEventListener('click', function () {
+            var fit = !box.classList.contains('is-fit');
+            box.classList.toggle('is-fit', fit);
+            svg.style.width = fit ? '100%' : svg.getAttribute('data-w');
+            btn.textContent = fit ? 'Actual size' : 'Fit to screen';
+            btn.setAttribute('aria-pressed', String(fit));
+          });
+          bar.appendChild(btn); box.parentNode.insertBefore(bar, box);
+        }
+      });
+    };
+    var go = function () {
+      window.mermaid.run({ nodes: nodes, suppressErrors: true })
+        .catch(function (e) { console.error('mermaid', e); })
+        .then(widen);
+    };
+    var fonts = document.fonts && document.fonts.ready;
+    if (fonts) { Promise.race([fonts, new Promise(function (r) { setTimeout(r, 1500); })]).then(go, go); } else { go(); }
+  } catch (e) { console.error('mermaid', e); }
+})();
+</script>
+
+<script>
+(function () {
+  // Task tracker data. Statuses: To do, In progress, Needs your decision, Blocked, Done, Moved.
+  var UPDATED = "14 December 2026, 11:30 IST";
+  var STAGES = [
+    { k: "now", label: "Before the key" },
+    { k: "next", label: "After the key" },
+    { k: "decide", label: "Your decisions" }
+  ];
+  var STATUSES = ["To do", "In progress", "Needs your decision", "Blocked", "Done", "Moved"];
+  var TASKS = [
+    { id: 1, s: "now", st: "Done", size: "S", t: "Default to GLM-5.3; auto is opt-in",
+      what: "Default model accounts/fireworks/models/glm-5p3; verified open-weight list; --allow-router for auto.", why: "Nexus Auto may route to closed models and break the rule.", how: "pricing.check_open_weight, cli.check_models, tests.", done: "ruff, mypy, pytest green.", ref: "src/leapfrog/cli.py:27" },
+    { id: 2, s: "now", st: "Done", size: "S", t: "Write-up and form answers",
+      what: "This doc.", why: "Judges read it.", how: "House template.", done: "Placeholders only in real rows.", ref: "docs/submission.html" },
+    { id: 3, s: "now", st: "Done", size: "S", t: "README: quick start, open-weight rule, cap, reproduce",
+      what: "README sections.", why: "Reproduction by judges.", how: "Edited README.", done: "Commands match the CLI.", ref: "README.md" },
+    { id: 4, s: "now", st: "Done", size: "M", t: "Film draft, silent 1080p",
+      what: "HTML scenes from the recorded fake run, synth score, narration text.", why: "Demo video for the form.", how: "film/build.sh draft.", done: "out/leapfrog-draft-1080p.mp4 renders.", ref: "film/" },
+    { id: 5, s: "now", st: "Done", size: "S", t: "scripts/real-run.sh",
+      what: "Runs the bench with --max-usd 10, saves results/, rewrites the real rows.", why: "One command on Tuesday.", how: "bash + scripts/render_results.py.", done: "Renderer tested; script not run.", ref: "scripts/real-run.sh" },
+    { id: 6, s: "next", st: "Blocked", size: "S", t: "Real run on Fireworks",
+      what: "scripts/real-run.sh with FIREWORKS_API_KEY.", why: "The only real numbers.", how: "export the key, run the script, read results/.", done: "Real rows filled, spend at or under $10.", ref: "Key arrives ~Tue 15 Dec" },
+    { id: 7, s: "next", st: "To do", size: "S", t: "Fill film placeholders, generate voice, render 4K",
+      what: "[REAL_PCT] etc. in film/script.json and the real scene; ./build.sh voice then 4k.", why: "Final film.", how: "Values from results/<run>/film-placeholders.txt.", done: "out/leapfrog-demo-4k.mp4.", ref: "film/build.sh" },
+    { id: 8, s: "next", st: "To do", size: "S", t: "Submit the form",
+      what: "Form opens Fri 18 Dec; deadline Mon 21 Dec 13:29 IST.", why: "Entry.", how: "Answers from the form section.", done: "Confirmation received.", ref: "" },
+    { id: 9, s: "decide", st: "Needs your decision", size: "S", t: "D-1 to D-3",
+      what: "Retry model, repo visibility, film voice.", why: "Each changes the entry.", how: "See Decisions.", done: "Answered.", ref: "#decisions" }
+  ];
+
+  var stageLabel = {}; STAGES.forEach(function (s) { stageLabel[s.k] = s.label; });
+  var fStage = null, fStatus = null, open = {};
+  var sortKey = null, sortDir = 1;
+  var SIZE_ORDER = { S: 1, M: 2, L: 3 };
+  function sortVal(t, k) {
+    if (k === "id") return Number(t.id);
+    if (k === "t") return String(t.t).toLowerCase();
+    if (k === "s") { var i = STAGES.map(function (x) { return x.k; }).indexOf(t.s); return i < 0 ? 99 : i; }
+    if (k === "size") return SIZE_ORDER[t.size] || 9;
+    if (k === "st") { var j = STATUSES.indexOf(t.st); return j < 0 ? 0.5 : j; }
+    return 0;
+  }
+  function sortRows(rows) {
+    if (!sortKey) return rows;
+    return rows.slice().sort(function (a, b) {
+      var x = sortVal(a, sortKey), y = sortVal(b, sortKey);
+      if (x < y) return -sortDir;
+      if (x > y) return sortDir;
+      return Number(a.id) - Number(b.id);
+    });
+  }
+  function sortHeads() {
+    Array.prototype.forEach.call(document.querySelectorAll("table.tracker th"), function (th) {
+      var b = th.querySelector("[data-sort]");
+      th.setAttribute("aria-sort", b && b.getAttribute("data-sort") === sortKey ? (sortDir === 1 ? "ascending" : "descending") : "none");
+    });
+  }
+  function el(id) { return document.getElementById(id); }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function stClass(st) { return "st-" + st.toLowerCase().replace(/[^a-z]+/g, "-"); }
+
+  function renderProgress() {
+    var html = STAGES.map(function (s) {
+      var ts = TASKS.filter(function (t) { return t.s === s.k; });
+      var done = ts.filter(function (t) { return t.st === "Done"; }).length;
+      var pct = ts.length ? Math.round(100 * done / ts.length) : 0;
+      return '<div class="pg"><div class="pg-top"><span>' + esc(s.label) + '</span><span class="pg-n">' + done + ' of ' + ts.length + ' done</span></div>' +
+        '<div class="pg-bar"><span style="width:' + pct + '%"></span></div></div>';
+    }).join("");
+    el("progress").innerHTML = html;
+  }
+  function chips() {
+    // Every count follows the other filter: picking a stage updates the status
+    // counts and the reverse, "All" included. Statuses come from the tasks
+    // themselves (listed order first), so no task is ever left uncounted.
+    var inStage = TASKS.filter(function (t) { return !fStage || t.s === fStage; });
+    var inStatus = TASKS.filter(function (t) { return !fStatus || t.st === fStatus; });
+    var used = STATUSES.filter(function (s) { return TASKS.some(function (t) { return t.st === s; }); });
+    TASKS.forEach(function (t) { if (used.indexOf(t.st) < 0) used.push(t.st); });
+    function cnt(n) { return ' <span class="cnt">' + n + '</span>'; }
+    el("stageChips").innerHTML = ['<button type="button" data-stage="" aria-pressed="' + (fStage === null) + '">All' + cnt(inStatus.length) + '</button>'].concat(STAGES.map(function (s) {
+      var n = inStatus.filter(function (t) { return t.s === s.k; }).length;
+      return '<button type="button" data-stage="' + esc(s.k) + '" aria-pressed="' + (fStage === s.k) + '">' + esc(s.label) + cnt(n) + '</button>';
+    })).join("");
+    el("statusChips").innerHTML = ['<button type="button" data-status="" aria-pressed="' + (fStatus === null) + '">All' + cnt(inStage.length) + '</button>'].concat(used.map(function (s) {
+      var n = inStage.filter(function (t) { return t.st === s; }).length;
+      return '<button type="button" data-status="' + esc(s) + '" aria-pressed="' + (fStatus === s) + '">' + esc(s) + cnt(n) + '</button>';
+    })).join("");
+  }
+  function render() {
+    var rows = sortRows(TASKS.filter(function (t) { return (!fStage || t.s === fStage) && (!fStatus || t.st === fStatus); }));
+    sortHeads();
+    el("rows").innerHTML = rows.map(function (t) {
+      var o = !!open[t.id];
+      var head = '<tr class="row' + (o ? ' is-open' : '') + '" tabindex="0" data-id="' + t.id + '" aria-expanded="' + o + '">' +
+        '<td class="c-id">' + t.id + '</td><td class="c-t"><span class="caret" aria-hidden="true">' + (o ? '−' : '+') + '</span>' + esc(t.t) + '</td>' +
+        '<td class="c-stage">' + esc(stageLabel[t.s]) + '</td><td class="c-size">' + t.size + '</td>' +
+        '<td class="c-st"><span class="pill ' + stClass(t.st) + '">' + esc(t.st) + '</span></td></tr>';
+      if (!o) return head;
+      return head + '<tr class="detail"><td></td><td colspan="4"><dl>' +
+        '<dt>What</dt><dd>' + esc(t.what) + '</dd>' +
+        '<dt>Why</dt><dd>' + esc(t.why) + '</dd>' +
+        '<dt>How</dt><dd>' + esc(t.how) + '</dd>' +
+        '<dt>Done when</dt><dd>' + esc(t.done) + '</dd>' +
+        (t.ref ? '<dt>Reference</dt><dd class="small">' + esc(t.ref) + '</dd>' : '') +
+        '</dl></td></tr>';
+    }).join("") || '<tr><td colspan="5" class="small">No tasks match these filters.</td></tr>';
+  }
+  document.addEventListener("click", function (e) {
+    var sb = e.target.closest("[data-sort]");
+    if (sb) {
+      var k = sb.getAttribute("data-sort");
+      if (sortKey === k) { if (sortDir === 1) sortDir = -1; else { sortKey = null; sortDir = 1; } }
+      else { sortKey = k; sortDir = 1; }
+      render(); return;
+    }
+    var b = e.target.closest("[data-stage],[data-status]");
+    if (b) {
+      if (b.hasAttribute("data-stage")) fStage = b.getAttribute("data-stage") || null;
+      else fStatus = b.getAttribute("data-status") || null;
+      chips(); render(); return;
+    }
+    var r = e.target.closest("tr.row");
+    if (r) { var id = r.getAttribute("data-id"); open[id] = !open[id]; render(); var n = document.querySelector('tr.row[data-id="' + id + '"]'); if (n) n.focus(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("row")) {
+      e.preventDefault(); var id = e.target.getAttribute("data-id"); open[id] = !open[id]; render();
+      var n = document.querySelector('tr.row[data-id="' + id + '"]'); if (n) n.focus();
+    }
+  });
+  el("updated").textContent = "Statuses last updated " + UPDATED + ".";
+  renderProgress(); chips(); render();
+})();
+</script>
