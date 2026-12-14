@@ -15,6 +15,8 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from leapfrog.portable import portable
+
 
 class Phase(StrEnum):
     SETUP = "setup"
@@ -71,14 +73,20 @@ class Emitter:
 
 
 class JsonlRecorder:
-    """Appends every event to a file, for replay in the web view and for the evidence log."""
+    """Appends every event to a file, for replay in the web view and for the evidence log.
+
+    Paths are written relative to the file's folder and the home directory as `~`, so a log can be
+    committed; live sinks still see the events unchanged.
+    """
 
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
+        self._base = path.parent
         self._file = path.open("w", encoding="utf-8")
 
     def __call__(self, event: Event) -> None:
-        self._file.write(event.to_json() + "\n")
+        written = Event(kind=event.kind, at=event.at, data=portable(event.data, self._base))
+        self._file.write(written.to_json() + "\n")
         self._file.flush()
 
     def close(self) -> None:

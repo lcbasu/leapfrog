@@ -32,11 +32,18 @@ def test_fixture_goes_from_red_to_green(tmp_path: Path, fixture_repo: Path, caps
     )
     out = capsys.readouterr().out
     assert code == 0, out
-    card = json.loads((tmp_path / "out" / "tinyshop" / "scorecard.json").read_text())["repos"][0]
+    out_dir = tmp_path / "out" / "tinyshop"
+    card = json.loads((out_dir / "scorecard.json").read_text())["repos"][0]
     assert (card["suite"], card["codemod_passed"], card["leapfrog_passed"]) == (10, 0, 10)
     assert card["files_escalated"] == 1  # the custom type needs the retry, by design of the fake
     assert card["green"]
-    patch = Path(card["patch"]).read_text()
+    assert card["patch"] == "leapfrog.patch"  # relative to the scorecard, so results can be committed
+    for written in ("scorecard.json", "events.jsonl"):
+        text = (out_dir / written).read_text()
+        assert str(tmp_path) not in text
+        assert str(tmp_path.resolve()) not in text
+        assert str(Path.home()) + "/" not in text
+    patch = (out_dir / card["patch"]).read_text()
     assert "+        return core_schema.no_info_plain_validator_function(cls.validate)" in patch
     assert "-    return order.dict()\n+    return order.model_dump()" in patch
     assert "Leapfrog 100.0% vs codemod alone 0.0% of 10 tests passing across 1 repo" in out

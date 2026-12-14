@@ -7,6 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from leapfrog.engine import Scorecard
+from leapfrog.portable import portable
 from leapfrog.pricing import Usage, estimate_usd
 
 PERCENT = 100
@@ -54,6 +55,7 @@ def cost_line(cards: list[Scorecard], price_model: str) -> str:
 
 
 def write_json(cards: list[Scorecard], path: Path) -> None:
+    """Paths inside (the patch) are written relative to the JSON's folder, so results can be committed."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"headline": headline(cards), "repos": [asdict(card) for card in cards]}
+    payload = portable({"headline": headline(cards), "repos": [asdict(card) for card in cards]}, path.parent)
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
