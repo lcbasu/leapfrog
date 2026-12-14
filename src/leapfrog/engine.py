@@ -31,7 +31,7 @@ from leapfrog.spec import RepoSpec
 from leapfrog.testreport import MAX_FILES_PER_NAME, TestReport, implicated_files, quoted_names
 
 DEFAULT_WORKERS = 32
-DEFAULT_MAX_ROUNDS = 3
+DEFAULT_MAX_ROUNDS = 5  # import errors surface one layer at a time, so fixes need a few rounds
 DEFAULT_MAX_ATTEMPTS = 3
 MAX_FILE_CHARS = 60_000  # larger files would not fit one answer; they are reported, not truncated
 MAX_FAILURE_CONTEXT_CHARS = 6_000
