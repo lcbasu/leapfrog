@@ -1,0 +1,192 @@
+"""leapfrog run | bench | serve."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from leapfrog import report, workspace
+from leapfrog.bench import DEFAULT_MANIFEST, run_bench
+from leapfrog.engine import DEFAULT_MAX_ATTEMPTS, DEFAULT_MAX_ROUNDS, DEFAULT_WORKERS, Options, Scorecard
+from leapfrog.errors import ConfigError, LeapfrogError
+from leapfrog.pricing import AUTO_MODEL, MODEL_PREFIX, Budget
+from leapfrog.providers.factory import PROVIDERS
+from leapfrog.providers.fireworks import DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT_SECONDS
+from leapfrog.runner import ProviderConfig, default_dirs, run_one
+from leapfrog.spec import RepoSpec, load_manifest
+from leapfrog.tui import TerminalView
+
+STATE_DIR = Path(".leapfrog")
+DEFAULT_MODEL = AUTO_MODEL  # Nexus Auto: routes each call to an open model by difficulty
+DEFAULT_ESCALATE_MODEL = f"{MODEL_PREFIX}glm-5p3"
+DEFAULT_PORT = 8765
+EXIT_ERROR = 2
+EXIT_NOT_GREEN = 1
+
+
+def _add_run_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--provider",
+        choices=PROVIDERS,
+        default="fake",
+        help="fake: deterministic, offline, $0 (default). fireworks: real models, needs FIREWORKS_API_KEY",
+    )
+    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"first-attempt model (default {DEFAULT_MODEL})")
+    parser.add_argument(
+        "--escalate-model",
+        default=DEFAULT_ESCALATE_MODEL,
+        help=f"model for retries after a failed test run (default {DEFAULT_ESCALATE_MODEL})",
+    )
+    parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help="model calls in flight at once")
+    parser.add_argument("--test-workers", type=int, default=None, help="test runs at once (default: CPU count)")
+    parser.add_argument("--rounds", type=int, default=DEFAULT_MAX_ROUNDS, help="swarm rounds at most")
+    parser.add_argument("--attempts", type=int, default=DEFAULT_MAX_ATTEMPTS, help="tries per file at most")
+    parser.add_argument(
+        "--max-usd", type=float, default=None, help="hard spend cap; no call that could cross it is sent"
+    )
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS, help="seconds per model call")
+    parser.add_argument("--retries", type=int, default=DEFAULT_MAX_RETRIES, help="retries per model call")
+    parser.add_argument("--fake-latency", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--state-dir", type=Path, default=STATE_DIR, help="where runs, clones and output go")
+    parser.add_argument(
+        "--price-model",
+        default=None,
+        help="price the run's tokens at this model (default: --model); useful with --provider fake",
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="leapfrog", description="Upgrade a repo from Pydantic v1 to v2, verified by its own tests."
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="upgrade one repo (a local path or https://github.com/<owner>/<repo>)")
+    run.add_argument("source")
+    run.add_argument("--ref", default=None, help="commit or tag to pin a GitHub repo to")
+    run.add_argument("--spec", type=Path, default=None, help="TOML with one [[repo]] table: install, pytest_args, ...")
+    _add_run_options(run)
+
+    bench = sub.add_parser("bench", help="run the benchmark repos and print the one number")
+    bench.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    bench.add_argument("--only", nargs="*", default=None, help="repo names from the manifest")
+    _add_run_options(bench)
+
+    serve = sub.add_parser("serve", help="the live web view on 127.0.0.1")
+    serve.add_argument("--port", type=int, default=DEFAULT_PORT)
+    serve.add_argument("--replay", type=Path, default=None, help="replay a recorded events.jsonl instead of running")
+    _add_run_options(serve)
+    return parser
+
+
+def provider_config(args: argparse.Namespace) -> ProviderConfig:
+    return ProviderConfig(
+        name=args.provider,
+        timeout_seconds=args.timeout,
+        max_retries=args.retries,
+        max_usd=args.max_usd,
+        fake_latency_seconds=args.fake_latency,
+    )
+
+
+def options_for(args: argparse.Namespace, name: str) -> Options:
+    workdir, out_dir, clones_dir = default_dirs(args.state_dir.resolve(), name)
+    extra = {"test_workers": args.test_workers} if args.test_workers else {}
+    return Options(
+        model=args.model,
+        escalate_model=args.escalate_model,
+        workdir=workdir,
+        out_dir=out_dir,
+        clones_dir=clones_dir,
+        workers=args.workers,
+        max_rounds=args.rounds,
+        max_attempts=args.attempts,
+        **extra,
+    )
+
+
+def spec_for(args: argparse.Namespace) -> RepoSpec:
+    if args.spec is None:
+        return RepoSpec(name=workspace.repo_name(args.source), source=args.source, ref=args.ref)
+    specs = load_manifest(args.spec)
+    if len(specs) != 1:
+        raise ConfigError(f"{args.spec} must hold exactly one [[repo]] table for `leapfrog run`.")
+    spec = specs[0]
+    return RepoSpec(
+        **{
+            **{f: getattr(spec, f) for f in spec.__dataclass_fields__},
+            "source": args.source,
+            "ref": args.ref or spec.ref,
+        }
+    )
+
+
+def _print_summary(cards: list[Scorecard], args: argparse.Namespace) -> None:
+    print()
+    print(report.table(cards))
+    print()
+    print(report.headline(cards))
+    print(report.cost_line(cards, args.price_model or args.model))
+    if args.provider == "fake":
+        print("(fake provider: tokens are estimated from characters; no API was called and nothing was spent)")
+
+
+async def _run(args: argparse.Namespace) -> int:
+    spec = spec_for(args)
+    options = options_for(args, spec.name)
+    view = TerminalView()
+    try:
+        card = await run_one(spec, options, provider_config(args), Budget(args.max_usd), view)
+    finally:
+        view.close()
+    report.write_json([card], options.out_dir / "scorecard.json")
+    _print_summary([card], args)
+    print(f"Patch: {card.patch}" if card.patch else "No patch: the suite is not fully green, so nothing is proposed.")
+    return 0 if card.green else EXIT_NOT_GREEN
+
+
+async def _bench(args: argparse.Namespace) -> int:
+    specs = load_manifest(args.manifest)
+    if args.only:
+        unknown = set(args.only) - {spec.name for spec in specs}
+        if unknown:
+            raise ConfigError(f"Not in {args.manifest}: {', '.join(sorted(unknown))}.")
+        specs = [spec for spec in specs if spec.name in args.only]
+    view = TerminalView()
+    try:
+        result = await run_bench(specs, lambda spec: options_for(args, spec.name), provider_config(args), view)
+    finally:
+        view.close()
+    for name, reason in result.failures.items():
+        print(f"leapfrog: {name} produced no score: {reason}", file=sys.stderr)
+    if not result.cards:
+        return EXIT_ERROR
+    report.write_json(result.cards, args.state_dir.resolve() / "out" / "bench.json")
+    _print_summary(result.cards, args)
+    return EXIT_NOT_GREEN if result.failures else 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "run":
+            return asyncio.run(_run(args))
+        if args.command == "bench":
+            return asyncio.run(_bench(args))
+        from leapfrog.web.server import serve  # noqa: PLC0415 - only `serve` needs the web module
+
+        serve(args, port=args.port, replay=args.replay)
+        return 0
+    except LeapfrogError as exc:
+        print(f"leapfrog: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    except KeyboardInterrupt:
+        print("leapfrog: interrupted", file=sys.stderr)
+        return EXIT_ERROR
+
+
+if __name__ == "__main__":
+    sys.exit(main())
