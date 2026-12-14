@@ -47,8 +47,8 @@ repos with real models are published here only once they are measured.
      only if no passing test breaks and it gains tests or removes v1 idioms.
 4. **Merge and retry.** Kept changes merge and the suite runs again; a merge that
    breaks a test backs out the culprit. Changes that only work together are tried
-   together. Files still failing go round again with the test output, on a
-   stronger model.
+   together. Files still failing go round again with the test output (on
+   `--escalate-model`).
 5. **The gate.** A patch (`git apply`-able) is written only when the whole suite
    passes. Otherwise you get the scorecard and the list of failing tests.
 
@@ -58,30 +58,50 @@ Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
-uv run leapfrog run tests/fixtures/tinyshop          # the fixture, fake model, $0
+uv run leapfrog run tests/fixtures/tinyshop          # the fixture, fake model, $0, no key
 uv run leapfrog run https://github.com/<owner>/<repo> --ref <sha>
 uv run leapfrog serve                                 # the live grid on 127.0.0.1:8765
-uv run leapfrog bench                                 # the five benchmark repos
+uv run leapfrog bench                                 # the five benchmark repos, fake model
 ```
 
 `--provider fake` is the default: deterministic, offline, no key, nothing spent.
-It still reports token counts, priced at `--price-model`, so a real run can be
-costed before it happens.
+It still counts tokens and prices them at `--price-model` (default: `--model`), so
+a real run can be costed before it happens.
+
+### Open-weight models only
+
+The default model is GLM-5.3 (`accounts/fireworks/models/glm-5p3`, weights at
+`zai-org/GLM-5.3`), for first attempts and retries. Every run checks `--model` and
+`--escalate-model` against a list of models whose weights are public (each entry
+names its Hugging Face repo, [`pricing.py`](src/leapfrog/pricing.py)) and stops
+before any work if one is not on it. `--model auto` (Fireworks Nexus Auto) may route
+to models that are not open-weight, so it needs `--allow-router` and prints a warning.
 
 ### With Fireworks
 
 ```sh
 export FIREWORKS_API_KEY=...
-uv run leapfrog bench --provider fireworks --max-usd 5
+uv run leapfrog bench --provider fireworks --max-usd 10
 ```
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--model` | `auto` | First attempt. `auto` is Fireworks Nexus Auto, which routes each call to an open model. |
-| `--escalate-model` | `accounts/fireworks/models/glm-5p3` | Retries after a failed test run. |
+| `--model` | `accounts/fireworks/models/glm-5p3` | First attempt. Open-weight models only. |
+| `--escalate-model` | same as `--model` | Retries after a failed test run, with the test output. |
+| `--allow-router` | off | Allow `--model auto`; the run is then not open-weight-only. |
 | `--max-usd` | none | Hard cap. Each call reserves its worst case first, so spend cannot pass the cap even with every worker in flight. |
 | `--workers` / `--test-workers` | 32 / CPU count | Model calls and test runs at once. |
 | `--timeout` / `--retries` | 120 s / 4 | Per model call; 408, 409, 425, 429 and 5xx retry with backoff. |
+
+### Reproduce the benchmark
+
+```sh
+export FIREWORKS_API_KEY=...
+scripts/real-run.sh      # bench --provider fireworks --max-usd 10 -> results/<UTC time>/
+```
+
+It saves `bench.json`, the log and each repo's events under `results/`, and rewrites
+the results table in [`docs/submission.html`](docs/submission.html).
 
 A repo that needs special setup takes a TOML spec (`--spec`), the same shape as
 [`bench/repos.toml`](bench/repos.toml): install arguments per side, pytest
