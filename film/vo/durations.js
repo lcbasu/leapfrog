@@ -1,1 +1,1 @@
-window.DUR={"hook": 7.75, "codemod": 8.54, "brand": 3.44, "swarm": 7.75, "verify": 8.93, "result": 9.32, "real": 11.28, "rules": 8.14, "close": 3.44};
+window.DUR={"hook": 7.56, "codemod": 9.15, "brand": 3.7, "swarm": 6.94, "verify": 7.96, "result": 6.35, "real": 16.36, "rules": 7.36, "close": 3.21};
