@@ -1,47 +1,38 @@
 [
  {
   "id": "hook",
-  "seconds": 7.75,
-  "estimated": true
+  "seconds": 7.56
  },
  {
   "id": "codemod",
-  "seconds": 8.54,
-  "estimated": true
+  "seconds": 9.15
  },
  {
   "id": "brand",
-  "seconds": 3.44,
-  "estimated": true
+  "seconds": 3.7
  },
  {
   "id": "swarm",
-  "seconds": 7.75,
-  "estimated": true
+  "seconds": 6.94
  },
  {
   "id": "verify",
-  "seconds": 8.93,
-  "estimated": true
+  "seconds": 7.96
  },
  {
   "id": "result",
-  "seconds": 9.32,
-  "estimated": true
+  "seconds": 6.35
  },
  {
   "id": "real",
-  "seconds": 11.28,
-  "estimated": true
+  "seconds": 16.36
  },
  {
   "id": "rules",
-  "seconds": 8.14,
-  "estimated": true
+  "seconds": 7.36
  },
  {
   "id": "close",
-  "seconds": 3.44,
-  "estimated": true
+  "seconds": 3.21
  }
 ]
