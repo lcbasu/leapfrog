@@ -1,0 +1,71 @@
+import asyncio
+
+import pytest
+
+from leapfrog.errors import BudgetExceededError, ProviderError
+from leapfrog.meter import Meter
+from leapfrog.pricing import MODEL_PREFIX, Budget
+from leapfrog.prompt import build_messages
+from leapfrog.providers.base import Completion, CompletionRequest, FileTask
+
+MODEL = f"{MODEL_PREFIX}gpt-oss-120b"
+TASK = FileTask(path="a.py", source="x = 1\n", attempt=0)
+
+
+class Stub:
+    def __init__(self, completion=None, error=None):
+        self.completion, self.error = completion, error
+
+    @property
+    def name(self):
+        return "stub"
+
+    async def complete(self, request):
+        if self.error:
+            raise self.error
+        return self.completion
+
+    async def aclose(self):
+        return None
+
+
+def request(max_out=1_000):
+    return CompletionRequest(model=MODEL, messages=build_messages(TASK), max_output_tokens=max_out, task=TASK)
+
+
+def test_billed_calls_settle_at_the_real_cost():
+    meter = Meter(Stub(Completion("x", MODEL, 1_000_000, 1_000_000)), Budget(10.0), billed=True)
+    asyncio.run(meter.complete(request()))
+    assert meter.usage.usd == pytest.approx(0.75)
+    assert meter.budget.spent == pytest.approx(0.75)
+    assert meter.usage.calls == 1
+
+
+def test_unbilled_calls_count_tokens_at_zero_dollars():
+    meter = Meter(Stub(Completion("x", "fake", 10, 20)), Budget(0.000001), billed=False)
+    asyncio.run(meter.complete(request()))
+    assert (meter.usage.input_tokens, meter.usage.output_tokens, meter.usage.usd) == (10, 20, 0.0)
+
+
+def test_missing_usage_is_charged_as_the_worst_case():
+    meter = Meter(Stub(Completion("x", MODEL, 0, 0)), Budget(None), billed=True)
+    asyncio.run(meter.complete(request(max_out=500)))
+    assert meter.usage.output_tokens == 500
+    assert meter.usage.input_tokens > 0
+
+
+def test_failed_calls_release_their_reservation():
+    budget = Budget(1.0)
+    meter = Meter(Stub(error=ProviderError("boom")), budget, billed=True)
+    with pytest.raises(ProviderError):
+        asyncio.run(meter.complete(request()))
+    assert budget.spent == 0.0
+    budget.reserve(0.99)  # nothing is left reserved by the failed call
+
+
+def test_a_call_whose_worst_case_crosses_the_cap_is_never_sent():
+    stub = Stub(Completion("x", MODEL, 1, 1))
+    meter = Meter(stub, Budget(0.0000001), billed=True)
+    with pytest.raises(BudgetExceededError):
+        asyncio.run(meter.complete(request()))
+    assert meter.usage.calls == 0

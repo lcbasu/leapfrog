@@ -1,0 +1,39 @@
+{"at":0.0,"data":{"detail":"Preparing tinyshop","name":"setup"},"kind":"phase"}
+{"at":1.003,"data":{"detail":"Running the suite on Pydantic v1","name":"baseline"},"kind":"phase"}
+{"at":2.605,"data":{"label":"v1","passed":10,"total":10},"kind":"score"}
+{"at":2.605,"data":{"detail":"Running bump-pydantic","name":"codemod"},"kind":"phase"}
+{"at":5.064,"data":{"label":"codemod","passed":0,"seconds":2.46,"total":10},"kind":"score"}
+{"at":5.064,"data":{"detail":"Upgrading every remaining file in parallel","name":"swarm"},"kind":"phase"}
+{"at":5.065,"data":{"attempt":0,"path":"tinyshop/models.py","state":"queued"},"kind":"tile"}
+{"at":5.065,"data":{"attempt":0,"path":"tinyshop/money.py","state":"queued"},"kind":"tile"}
+{"at":5.065,"data":{"attempt":0,"path":"tinyshop/store.py","state":"queued"},"kind":"tile"}
+{"at":5.065,"data":{"files":["tinyshop/models.py","tinyshop/money.py","tinyshop/store.py"],"round":1},"kind":"plan"}
+{"at":5.065,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tinyshop/models.py","state":"working"},"kind":"tile"}
+{"at":5.066,"data":{"calls":1,"input_tokens":1543,"output_tokens":193,"usd":0.0},"kind":"usage"}
+{"at":5.066,"data":{"attempt":0,"path":"tinyshop/models.py","state":"verifying"},"kind":"tile"}
+{"at":5.068,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tinyshop/money.py","state":"working"},"kind":"tile"}
+{"at":5.068,"data":{"calls":2,"input_tokens":2368,"output_tokens":394,"usd":0.0},"kind":"usage"}
+{"at":5.068,"data":{"attempt":0,"path":"tinyshop/money.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":5.069,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tinyshop/store.py","state":"working"},"kind":"tile"}
+{"at":5.069,"data":{"calls":3,"input_tokens":3486,"output_tokens":528,"usd":0.0},"kind":"usage"}
+{"at":5.069,"data":{"attempt":0,"path":"tinyshop/store.py","state":"verifying"},"kind":"tile"}
+{"at":5.453,"data":{"attempt":0,"path":"tinyshop/store.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":5.547,"data":{"attempt":0,"path":"tinyshop/models.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":6.03,"data":{"gained":0,"label":"round 1","passed":0,"total":10},"kind":"score"}
+{"at":6.031,"data":{"attempt":1,"path":"tinyshop/models.py","state":"queued"},"kind":"tile"}
+{"at":6.031,"data":{"attempt":1,"path":"tinyshop/money.py","state":"queued"},"kind":"tile"}
+{"at":6.031,"data":{"attempt":1,"path":"tinyshop/store.py","state":"queued"},"kind":"tile"}
+{"at":6.031,"data":{"files":["tinyshop/models.py","tinyshop/money.py","tinyshop/store.py"],"round":2},"kind":"plan"}
+{"at":6.031,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tinyshop/models.py","state":"working"},"kind":"tile"}
+{"at":6.031,"data":{"calls":4,"input_tokens":5719,"output_tokens":721,"usd":0.0},"kind":"usage"}
+{"at":6.031,"data":{"attempt":1,"path":"tinyshop/models.py","reason":"earlier change kept (no change)","state":"accepted"},"kind":"tile"}
+{"at":6.032,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tinyshop/money.py","state":"working"},"kind":"tile"}
+{"at":6.032,"data":{"calls":5,"input_tokens":7977,"output_tokens":890,"usd":0.0},"kind":"usage"}
+{"at":6.032,"data":{"attempt":1,"path":"tinyshop/money.py","state":"verifying"},"kind":"tile"}
+{"at":6.032,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tinyshop/store.py","state":"working"},"kind":"tile"}
+{"at":6.032,"data":{"calls":6,"input_tokens":9461,"output_tokens":1024,"usd":0.0},"kind":"usage"}
+{"at":6.032,"data":{"attempt":1,"path":"tinyshop/store.py","reason":"earlier change kept (no change)","state":"accepted"},"kind":"tile"}
+{"at":6.479,"data":{"attempt":1,"gained":10,"path":"tinyshop/money.py","reason":"+10 tests","state":"accepted"},"kind":"tile"}
+{"at":6.88,"data":{"gained":10,"label":"round 2","passed":10,"total":10},"kind":"score"}
+{"at":6.88,"data":{"detail":"All tests pass","name":"done"},"kind":"phase"}
+{"at":6.881,"data":{"scorecard":{"calls":6,"codemod_passed":0,"codemod_seconds":2.46,"escalate_model":"accounts/fireworks/models/glm-5p3","files_accepted":3,"files_codemod_changed":2,"files_escalated":1,"files_sent":3,"green":true,"input_tokens":9461,"leapfrog_passed":10,"model":"accounts/fireworks/models/glm-5p3","output_tokens":1024,"patch":".leapfrog/out/tinyshop/leapfrog.patch","remaining_failures":[],"repo":"tinyshop","rounds":2,"stopped_by_budget":false,"suite":10,"swarm_seconds":1.82,"total_seconds":6.88,"usd":0.0}},"kind":"done"}

@@ -1,0 +1,143 @@
+{"at":0.0,"data":{"detail":"Preparing openapi-schema-pydantic","name":"setup"},"kind":"phase"}
+{"at":3.087,"data":{"detail":"Running the suite on Pydantic v1","name":"baseline"},"kind":"phase"}
+{"at":11.222,"data":{"label":"v1","passed":20,"total":20},"kind":"score"}
+{"at":11.223,"data":{"detail":"Running bump-pydantic","name":"codemod"},"kind":"phase"}
+{"at":25.994,"data":{"label":"codemod","passed":0,"seconds":14.75,"total":20},"kind":"score"}
+{"at":25.995,"data":{"detail":"Upgrading every remaining file in parallel","name":"swarm"},"kind":"phase"}
+{"at":26.05,"data":{"attempt":0,"path":"openapi_schema_pydantic/util.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/header.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/util.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/header.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/schema.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"tests/schema_classes/test_schema.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"tests/schema_classes/test_security_scheme.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"tests/util/test_pydantic_field.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"tests/util/test_util.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"attempt":0,"path":"tests/v3_0_3/test_util.py","state":"queued"},"kind":"tile"}
+{"at":26.051,"data":{"files":["openapi_schema_pydantic/util.py","openapi_schema_pydantic/v3/v3_0_3/__init__.py","openapi_schema_pydantic/v3/v3_0_3/header.py","openapi_schema_pydantic/v3/v3_0_3/util.py","openapi_schema_pydantic/v3/v3_1_0/header.py","openapi_schema_pydantic/v3/v3_1_0/schema.py","tests/schema_classes/test_schema.py","tests/schema_classes/test_security_scheme.py","tests/util/test_pydantic_field.py","tests/util/test_util.py","tests/v3_0_3/test_util.py"],"round":1},"kind":"plan"}
+{"at":26.053,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/util.py","state":"working"},"kind":"tile"}
+{"at":26.054,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","state":"working"},"kind":"tile"}
+{"at":26.055,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_0_3/header.py","state":"working"},"kind":"tile"}
+{"at":26.056,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_0_3/util.py","state":"working"},"kind":"tile"}
+{"at":26.056,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_1_0/header.py","state":"working"},"kind":"tile"}
+{"at":26.065,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_1_0/schema.py","state":"working"},"kind":"tile"}
+{"at":26.066,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/schema_classes/test_schema.py","state":"working"},"kind":"tile"}
+{"at":26.066,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/schema_classes/test_security_scheme.py","state":"working"},"kind":"tile"}
+{"at":26.069,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/util/test_pydantic_field.py","state":"working"},"kind":"tile"}
+{"at":26.071,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/util/test_util.py","state":"working"},"kind":"tile"}
+{"at":26.074,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/v3_0_3/test_util.py","state":"working"},"kind":"tile"}
+{"at":28.766,"data":{"calls":1,"input_tokens":2607,"output_tokens":211,"usd":0.004578},"kind":"usage"}
+{"at":28.766,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/header.py","state":"verifying"},"kind":"tile"}
+{"at":28.856,"data":{"calls":2,"input_tokens":5214,"output_tokens":422,"usd":0.009156},"kind":"usage"}
+{"at":28.856,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/header.py","state":"verifying"},"kind":"tile"}
+{"at":29.32,"data":{"calls":3,"input_tokens":6049,"output_tokens":738,"usd":0.011716},"kind":"usage"}
+{"at":29.321,"data":{"attempt":0,"path":"tests/schema_classes/test_security_scheme.py","state":"verifying"},"kind":"tile"}
+{"at":29.463,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/header.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":29.579,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/header.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":29.938,"data":{"attempt":0,"path":"tests/schema_classes/test_security_scheme.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":29.945,"data":{"calls":4,"input_tokens":7643,"output_tokens":1091,"usd":0.015501},"kind":"usage"}
+{"at":29.945,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","state":"verifying"},"kind":"tile"}
+{"at":30.622,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":31.635,"data":{"calls":5,"input_tokens":8737,"output_tokens":1639,"usd":0.019443},"kind":"usage"}
+{"at":31.638,"data":{"attempt":0,"path":"tests/schema_classes/test_schema.py","state":"verifying"},"kind":"tile"}
+{"at":32.305,"data":{"attempt":0,"path":"tests/schema_classes/test_schema.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":33.946,"data":{"calls":6,"input_tokens":10299,"output_tokens":2677,"usd":0.026197},"kind":"usage"}
+{"at":33.952,"data":{"attempt":0,"path":"tests/util/test_util.py","state":"verifying"},"kind":"tile"}
+{"at":34.125,"data":{"calls":7,"input_tokens":11887,"output_tokens":3736,"usd":0.03308},"kind":"usage"}
+{"at":34.127,"data":{"attempt":0,"path":"tests/v3_0_3/test_util.py","state":"verifying"},"kind":"tile"}
+{"at":34.568,"data":{"attempt":0,"path":"tests/util/test_util.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":34.705,"data":{"attempt":0,"path":"tests/v3_0_3/test_util.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":36.99,"data":{"calls":8,"input_tokens":13549,"output_tokens":5157,"usd":0.041659},"kind":"usage"}
+{"at":36.992,"data":{"attempt":0,"path":"openapi_schema_pydantic/util.py","state":"verifying"},"kind":"tile"}
+{"at":37.848,"data":{"attempt":0,"path":"openapi_schema_pydantic/util.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":38.469,"data":{"calls":9,"input_tokens":16613,"output_tokens":6582,"usd":0.052219},"kind":"usage"}
+{"at":38.473,"data":{"attempt":0,"path":"tests/util/test_pydantic_field.py","state":"verifying"},"kind":"tile"}
+{"at":39.24,"data":{"calls":10,"input_tokens":18283,"output_tokens":8278,"usd":0.062019},"kind":"usage"}
+{"at":39.242,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/util.py","state":"verifying"},"kind":"tile"}
+{"at":39.262,"data":{"attempt":0,"path":"tests/util/test_pydantic_field.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":39.915,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_0_3/util.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":80.864,"data":{"calls":11,"input_tokens":28864,"output_tokens":16801,"usd":0.114334},"kind":"usage"}
+{"at":80.865,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/schema.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":81.817,"data":{"attempt":0,"path":"tests/util/test_pydantic_field.py","reason":"no test gained, alone or together","state":"rejected"},"kind":"tile"}
+{"at":81.817,"data":{"gained":0,"label":"round 1","passed":0,"total":20},"kind":"score"}
+{"at":81.833,"data":{"attempt":1,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","state":"queued"},"kind":"tile"}
+{"at":81.833,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/__init__.py","state":"queued"},"kind":"tile"}
+{"at":81.833,"data":{"attempt":1,"path":"tests/util/test_pydantic_field.py","state":"queued"},"kind":"tile"}
+{"at":81.833,"data":{"files":["openapi_schema_pydantic/v3/v3_0_3/__init__.py","openapi_schema_pydantic/v3/v3_1_0/__init__.py","tests/util/test_pydantic_field.py"],"round":2},"kind":"plan"}
+{"at":81.833,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","state":"working"},"kind":"tile"}
+{"at":81.834,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"openapi_schema_pydantic/v3/v3_1_0/__init__.py","state":"working"},"kind":"tile"}
+{"at":81.834,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tests/util/test_pydantic_field.py","state":"working"},"kind":"tile"}
+{"at":86.079,"data":{"calls":12,"input_tokens":30097,"output_tokens":17259,"usd":0.118075},"kind":"usage"}
+{"at":86.079,"data":{"attempt":1,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","state":"verifying"},"kind":"tile"}
+{"at":86.256,"data":{"calls":13,"input_tokens":32611,"output_tokens":17574,"usd":0.122981},"kind":"usage"}
+{"at":86.257,"data":{"attempt":0,"path":"openapi_schema_pydantic/v3/v3_1_0/__init__.py","state":"verifying"},"kind":"tile"}
+{"at":86.578,"data":{"attempt":1,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":86.694,"data":{"attempt":0,"gained":11,"path":"openapi_schema_pydantic/v3/v3_1_0/__init__.py","reason":"+11 tests","state":"accepted"},"kind":"tile"}
+{"at":91.47,"data":{"calls":14,"input_tokens":34098,"output_tokens":18648,"usd":0.129788},"kind":"usage"}
+{"at":91.474,"data":{"attempt":1,"path":"tests/util/test_pydantic_field.py","state":"verifying"},"kind":"tile"}
+{"at":91.946,"data":{"attempt":1,"path":"tests/util/test_pydantic_field.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":92.813,"data":{"attempt":1,"path":"openapi_schema_pydantic/v3/v3_0_3/__init__.py","reason":"works together with the other changes","state":"accepted"},"kind":"tile"}
+{"at":92.814,"data":{"attempt":1,"path":"tests/util/test_pydantic_field.py","reason":"works together with the other changes","state":"accepted"},"kind":"tile"}
+{"at":92.814,"data":{"gained":12,"label":"round 2","passed":12,"total":20},"kind":"score"}
+{"at":92.839,"data":{"attempt":1,"path":"tests/schema_classes/test_security_scheme.py","state":"queued"},"kind":"tile"}
+{"at":92.839,"data":{"attempt":0,"path":"tests/test_example.py","state":"queued"},"kind":"tile"}
+{"at":92.839,"data":{"attempt":2,"path":"tests/util/test_pydantic_field.py","state":"queued"},"kind":"tile"}
+{"at":92.839,"data":{"attempt":1,"path":"tests/util/test_util.py","state":"queued"},"kind":"tile"}
+{"at":92.839,"data":{"attempt":1,"path":"tests/v3_0_3/test_util.py","state":"queued"},"kind":"tile"}
+{"at":92.839,"data":{"files":["tests/schema_classes/test_security_scheme.py","tests/test_example.py","tests/util/test_pydantic_field.py","tests/util/test_util.py","tests/v3_0_3/test_util.py"],"round":3},"kind":"plan"}
+{"at":92.84,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tests/schema_classes/test_security_scheme.py","state":"working"},"kind":"tile"}
+{"at":92.84,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/test_example.py","state":"working"},"kind":"tile"}
+{"at":92.841,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"tests/util/test_pydantic_field.py","state":"working"},"kind":"tile"}
+{"at":92.842,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tests/util/test_util.py","state":"working"},"kind":"tile"}
+{"at":92.843,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tests/v3_0_3/test_util.py","state":"working"},"kind":"tile"}
+{"at":97.275,"data":{"calls":15,"input_tokens":36107,"output_tokens":19043,"usd":0.134339},"kind":"usage"}
+{"at":97.277,"data":{"attempt":1,"path":"tests/schema_classes/test_security_scheme.py","state":"verifying"},"kind":"tile"}
+{"at":97.46,"data":{"calls":16,"input_tokens":37323,"output_tokens":19516,"usd":0.138123},"kind":"usage"}
+{"at":97.461,"data":{"attempt":0,"path":"tests/test_example.py","state":"verifying"},"kind":"tile"}
+{"at":97.816,"data":{"attempt":1,"gained":1,"path":"tests/schema_classes/test_security_scheme.py","reason":"+1 tests","state":"accepted"},"kind":"tile"}
+{"at":97.925,"data":{"attempt":0,"gained":2,"path":"tests/test_example.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":104.054,"data":{"calls":17,"input_tokens":40225,"output_tokens":20880,"usd":0.148187},"kind":"usage"}
+{"at":104.06,"data":{"attempt":1,"path":"tests/v3_0_3/test_util.py","state":"verifying"},"kind":"tile"}
+{"at":104.55,"data":{"attempt":1,"path":"tests/v3_0_3/test_util.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":106.95,"data":{"calls":18,"input_tokens":41724,"output_tokens":22489,"usd":0.157365},"kind":"usage"}
+{"at":106.954,"data":{"attempt":2,"path":"tests/util/test_pydantic_field.py","state":"verifying"},"kind":"tile"}
+{"at":107.433,"data":{"attempt":2,"path":"tests/util/test_pydantic_field.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":107.817,"data":{"calls":19,"input_tokens":44461,"output_tokens":24243,"usd":0.168915},"kind":"usage"}
+{"at":107.823,"data":{"attempt":1,"path":"tests/util/test_util.py","state":"verifying"},"kind":"tile"}
+{"at":108.274,"data":{"attempt":1,"gained":1,"path":"tests/util/test_util.py","reason":"+1 tests","state":"accepted"},"kind":"tile"}
+{"at":109.095,"data":{"attempt":2,"path":"tests/util/test_pydantic_field.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":109.095,"data":{"attempt":1,"path":"tests/v3_0_3/test_util.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":109.095,"data":{"gained":3,"label":"round 3","passed":15,"total":20},"kind":"score"}
+{"at":109.113,"data":{"attempt":2,"path":"tests/schema_classes/test_security_scheme.py","state":"queued"},"kind":"tile"}
+{"at":109.113,"data":{"attempt":1,"path":"tests/test_example.py","state":"queued"},"kind":"tile"}
+{"at":109.113,"data":{"attempt":2,"path":"tests/util/test_util.py","state":"queued"},"kind":"tile"}
+{"at":109.113,"data":{"attempt":2,"path":"tests/v3_0_3/test_util.py","state":"queued"},"kind":"tile"}
+{"at":109.113,"data":{"files":["tests/schema_classes/test_security_scheme.py","tests/test_example.py","tests/util/test_util.py","tests/v3_0_3/test_util.py"],"round":4},"kind":"plan"}
+{"at":109.114,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"tests/schema_classes/test_security_scheme.py","state":"working"},"kind":"tile"}
+{"at":109.115,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"tests/test_example.py","state":"working"},"kind":"tile"}
+{"at":109.116,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"tests/util/test_util.py","state":"working"},"kind":"tile"}
+{"at":109.116,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"tests/v3_0_3/test_util.py","state":"working"},"kind":"tile"}
+{"at":115.038,"data":{"calls":20,"input_tokens":46138,"output_tokens":24631,"usd":0.17297},"kind":"usage"}
+{"at":115.038,"data":{"attempt":2,"path":"tests/schema_classes/test_security_scheme.py","reason":"earlier change kept (no change)","state":"accepted"},"kind":"tile"}
+{"at":118.395,"data":{"calls":21,"input_tokens":47912,"output_tokens":25534,"usd":0.179426},"kind":"usage"}
+{"at":118.398,"data":{"attempt":1,"path":"tests/test_example.py","state":"verifying"},"kind":"tile"}
+{"at":118.915,"data":{"attempt":1,"path":"tests/test_example.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":128.416,"data":{"calls":22,"input_tokens":50814,"output_tokens":27748,"usd":0.193231},"kind":"usage"}
+{"at":128.422,"data":{"attempt":2,"path":"tests/v3_0_3/test_util.py","state":"verifying"},"kind":"tile"}
+{"at":128.937,"data":{"attempt":2,"path":"tests/v3_0_3/test_util.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":151.88,"data":{"attempt":2,"path":"tests/util/test_util.py","reason":"earlier change kept (Fireworks returned an empty message. Re-run.)","state":"accepted"},"kind":"tile"}
+{"at":151.88,"data":{"calls":22,"input_tokens":50814,"output_tokens":27748,"usd":0.193231},"kind":"usage"}
+{"at":152.437,"data":{"attempt":1,"path":"tests/test_example.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":152.437,"data":{"attempt":2,"path":"tests/v3_0_3/test_util.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":152.438,"data":{"gained":0,"label":"round 4","passed":15,"total":20},"kind":"score"}
+{"at":152.456,"data":{"attempt":2,"path":"tests/test_example.py","state":"queued"},"kind":"tile"}
+{"at":152.456,"data":{"files":["tests/test_example.py"],"round":5},"kind":"plan"}
+{"at":152.456,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"tests/test_example.py","state":"working"},"kind":"tile"}
+{"at":159.779,"data":{"calls":23,"input_tokens":52588,"output_tokens":28508,"usd":0.199058},"kind":"usage"}
+{"at":159.782,"data":{"attempt":2,"path":"tests/test_example.py","state":"verifying"},"kind":"tile"}
+{"at":160.282,"data":{"attempt":2,"path":"tests/test_example.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":160.764,"data":{"attempt":2,"path":"tests/test_example.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":160.764,"data":{"gained":0,"label":"round 5","passed":15,"total":20},"kind":"score"}
+{"at":160.764,"data":{"detail":"Finished with failing tests","name":"done"},"kind":"phase"}
+{"at":160.764,"data":{"scorecard":{"calls":23,"codemod_passed":0,"codemod_seconds":14.75,"escalate_model":"accounts/fireworks/models/glm-5p3","files_accepted":12,"files_codemod_changed":54,"files_escalated":4,"files_sent":13,"green":false,"input_tokens":52588,"leapfrog_passed":15,"model":"accounts/fireworks/models/glm-5p3","output_tokens":28508,"patch":null,"remaining_failures":["tests.util.test_util::test_construct_open_api_with_schema_class_1","tests.util.test_util::test_construct_open_api_with_schema_class_3","tests.v3_0_3.test_util::test_construct_open_api_with_schema_class_1","tests.v3_0_3.test_util::test_construct_open_api_with_schema_class_2","tests.v3_0_3.test_util::test_construct_open_api_with_schema_class_3"],"repo":"openapi-schema-pydantic","rounds":5,"stopped_by_budget":false,"suite":20,"swarm_seconds":134.77,"total_seconds":160.76,"usd":0.199058}},"kind":"done"}

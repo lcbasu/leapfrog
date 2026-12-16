@@ -1,0 +1,27 @@
+{"at":0.0,"data":{"detail":"Preparing pydantic-sqlalchemy","name":"setup"},"kind":"phase"}
+{"at":3.73,"data":{"detail":"Running the suite on Pydantic v1","name":"baseline"},"kind":"phase"}
+{"at":11.863,"data":{"label":"v1","passed":4,"total":4},"kind":"score"}
+{"at":11.864,"data":{"detail":"Running bump-pydantic","name":"codemod"},"kind":"phase"}
+{"at":15.14,"data":{"label":"codemod","passed":0,"seconds":3.28,"total":4},"kind":"score"}
+{"at":15.141,"data":{"detail":"Upgrading every remaining file in parallel","name":"swarm"},"kind":"phase"}
+{"at":15.143,"data":{"attempt":0,"path":"pydantic_sqlalchemy/main.py","state":"queued"},"kind":"tile"}
+{"at":15.143,"data":{"files":["pydantic_sqlalchemy/main.py"],"round":1},"kind":"plan"}
+{"at":15.144,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_sqlalchemy/main.py","state":"working"},"kind":"tile"}
+{"at":18.834,"data":{"calls":1,"input_tokens":2304,"output_tokens":320,"usd":0.004634},"kind":"usage"}
+{"at":18.835,"data":{"attempt":0,"path":"pydantic_sqlalchemy/main.py","state":"verifying"},"kind":"tile"}
+{"at":19.512,"data":{"attempt":0,"gained":2,"path":"pydantic_sqlalchemy/main.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":20.175,"data":{"gained":2,"label":"round 1","passed":2,"total":4},"kind":"score"}
+{"at":20.175,"data":{"attempt":1,"path":"pydantic_sqlalchemy/main.py","state":"queued"},"kind":"tile"}
+{"at":20.175,"data":{"attempt":0,"path":"tests/test_pydantic_sqlalchemy.py","state":"queued"},"kind":"tile"}
+{"at":20.176,"data":{"files":["pydantic_sqlalchemy/main.py","tests/test_pydantic_sqlalchemy.py"],"round":2},"kind":"plan"}
+{"at":20.176,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_sqlalchemy/main.py","state":"working"},"kind":"tile"}
+{"at":20.178,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/test_pydantic_sqlalchemy.py","state":"working"},"kind":"tile"}
+{"at":25.41,"data":{"calls":2,"input_tokens":3657,"output_tokens":947,"usd":0.009287},"kind":"usage"}
+{"at":25.412,"data":{"attempt":1,"path":"pydantic_sqlalchemy/main.py","state":"verifying"},"kind":"tile"}
+{"at":26.195,"data":{"attempt":1,"gained":1,"path":"pydantic_sqlalchemy/main.py","reason":"+1 tests","state":"accepted"},"kind":"tile"}
+{"at":35.777,"data":{"calls":3,"input_tokens":6669,"output_tokens":2912,"usd":0.022149},"kind":"usage"}
+{"at":35.785,"data":{"attempt":0,"path":"tests/test_pydantic_sqlalchemy.py","state":"verifying"},"kind":"tile"}
+{"at":36.548,"data":{"attempt":0,"gained":2,"path":"tests/test_pydantic_sqlalchemy.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":37.203,"data":{"gained":2,"label":"round 2","passed":4,"total":4},"kind":"score"}
+{"at":37.208,"data":{"detail":"All tests pass","name":"done"},"kind":"phase"}
+{"at":37.208,"data":{"scorecard":{"calls":3,"codemod_passed":0,"codemod_seconds":3.28,"escalate_model":"accounts/fireworks/models/glm-5p3","files_accepted":2,"files_codemod_changed":0,"files_escalated":1,"files_sent":2,"green":true,"input_tokens":6669,"leapfrog_passed":4,"model":"accounts/fireworks/models/glm-5p3","output_tokens":2912,"patch":"leapfrog.patch","remaining_failures":[],"repo":"pydantic-sqlalchemy","rounds":2,"stopped_by_budget":false,"suite":4,"swarm_seconds":22.07,"total_seconds":37.21,"usd":0.022149}},"kind":"done"}

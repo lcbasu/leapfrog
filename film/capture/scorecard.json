@@ -1,0 +1,29 @@
+{
+  "headline": "Leapfrog 100.0% vs codemod alone 0.0% of 10 tests passing across 1 repo; swarm wall clock 0.0 min.",
+  "repos": [
+    {
+      "repo": "tinyshop",
+      "suite": 10,
+      "codemod_passed": 0,
+      "leapfrog_passed": 10,
+      "files_codemod_changed": 2,
+      "files_sent": 3,
+      "files_accepted": 3,
+      "files_escalated": 1,
+      "rounds": 2,
+      "calls": 6,
+      "input_tokens": 9461,
+      "output_tokens": 1024,
+      "usd": 0.0,
+      "model": "accounts/fireworks/models/glm-5p3",
+      "escalate_model": "accounts/fireworks/models/glm-5p3",
+      "codemod_seconds": 2.46,
+      "swarm_seconds": 1.82,
+      "total_seconds": 6.88,
+      "green": true,
+      "patch": ".leapfrog/out/tinyshop/leapfrog.patch",
+      "stopped_by_budget": false,
+      "remaining_failures": []
+    }
+  ]
+}

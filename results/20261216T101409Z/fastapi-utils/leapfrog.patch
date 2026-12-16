@@ -1,0 +1,129 @@
+diff --git a/docs/src/session1.py b/docs/src/session1.py
+--- a/docs/src/session1.py
++++ b/docs/src/session1.py
+@@ -4,11 +4,11 @@
+ 
+ import sqlalchemy as sa
+ from fastapi import Depends, FastAPI
+-from pydantic import BaseSettings
+ from sqlalchemy.orm import Session, declarative_base
+ 
+ from fastapi_utils.guid_type import GUID, GUID_DEFAULT_SQLITE
+ from fastapi_utils.session import FastAPISessionMaker
++from pydantic_settings import BaseSettings
+ 
+ Base = declarative_base()
+ 
+diff --git a/fastapi_utils/api_model.py b/fastapi_utils/api_model.py
+--- a/fastapi_utils/api_model.py
++++ b/fastapi_utils/api_model.py
+@@ -2,7 +2,7 @@
+ 
+ from functools import partial
+ 
+-from pydantic import BaseConfig, BaseModel
++from pydantic import BaseModel, ConfigDict
+ 
+ from fastapi_utils.camelcase import snake2camel
+ 
+@@ -18,10 +18,11 @@
+         * Because of this, FastAPI will automatically attempt to parse returned orm instances into the model
+     """
+ 
+-    class Config(BaseConfig):
+-        orm_mode = True
+-        allow_population_by_field_name = True
+-        alias_generator = partial(snake2camel, start_lower=True)
++    model_config = ConfigDict(
++        from_attributes=True,
++        populate_by_name=True,
++        alias_generator=partial(snake2camel, start_lower=True),
++    )
+ 
+ 
+ class APIMessage(APIModel):
+diff --git a/fastapi_utils/api_settings.py b/fastapi_utils/api_settings.py
+--- a/fastapi_utils/api_settings.py
++++ b/fastapi_utils/api_settings.py
+@@ -2,8 +2,7 @@
+ 
+ from functools import lru_cache
+ from typing import Any
+-
+-from pydantic import BaseSettings
++from pydantic_settings import BaseSettings, SettingsConfigDict
+ 
+ 
+ class APISettings(BaseSettings):
+@@ -52,10 +51,7 @@
+         if self.disable_docs:
+             fastapi_kwargs.update({"docs_url": None, "openapi_url": None, "redoc_url": None})
+         return fastapi_kwargs
+-
+-    class Config:
+-        env_prefix = "api_"
+-        validate_assignment = True
++    model_config = SettingsConfigDict(env_prefix="api_", validate_assignment=True)
+ 
+ 
+ @lru_cache()
+diff --git a/fastapi_utils/cbv.py b/fastapi_utils/cbv.py
+--- a/fastapi_utils/cbv.py
++++ b/fastapi_utils/cbv.py
+@@ -2,15 +2,21 @@
+ 
+ import inspect
+ from collections.abc import Callable
+-from typing import Any, TypeVar, get_type_hints
++from typing import Any, ClassVar, TypeVar, get_args, get_origin, get_type_hints
+ 
+ from fastapi import APIRouter, Depends
+-from pydantic.typing import is_classvar
+ from starlette.routing import Route, WebSocketRoute
+ 
+ T = TypeVar("T")
+ 
+ CBV_CLASS_KEY = "__cbv_class__"
++
++
++def _is_classvar(hint: Any) -> bool:
++    """Check whether a type hint is a ClassVar or ClassVar[...]."""
++    if hint is ClassVar:
++        return True
++    return get_origin(hint) is ClassVar
+ 
+ 
+ def cbv(router: APIRouter) -> Callable[[type[T]], type[T]]:
+@@ -69,7 +75,7 @@
+     ]
+     dependency_names: list[str] = []
+     for name, hint in get_type_hints(cls).items():
+-        if is_classvar(hint):
++        if _is_classvar(hint):
+             continue
+         parameter_kwargs = {"default": getattr(cls, name, Ellipsis)}
+         dependency_names.append(name)
+diff --git a/tests/test_api_model.py b/tests/test_api_model.py
+--- a/tests/test_api_model.py
++++ b/tests/test_api_model.py
+@@ -13,7 +13,7 @@
+     class Model(APIModel):
+         x: int
+ 
+-    assert Model.from_orm(Data(x=1)).x == 1
++    assert Model.model_validate(Data(x=1)).x == 1
+ 
+ 
+ def test_aliases() -> None:
+diff --git a/tests/test_inferring_router.py b/tests/test_inferring_router.py
+--- a/tests/test_inferring_router.py
++++ b/tests/test_inferring_router.py
+@@ -8,7 +8,7 @@
+ 
+ openapi_spec = {
+     "info": {"title": "FastAPI", "version": "0.1.0"},
+-    "openapi": "3.0.2",
++    "openapi": "3.1.0",
+     "paths": {
+         "/1": {
+             "get": {

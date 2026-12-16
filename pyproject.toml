@@ -1,0 +1,52 @@
+[project]
+name = "leapfrog"
+version = "0.1.0"
+description = "Upgrade a whole repo from Pydantic v1 to v2 in parallel on fast open-weight models; nothing is kept unless the repo's own tests pass."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "Lokesh Basu" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "bump-pydantic==0.8.0",
+    "httpx==0.28.1",
+]
+
+[project.scripts]
+leapfrog = "leapfrog.cli:main"
+
+[dependency-groups]
+dev = ["mypy==1.19.1", "pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.7"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/leapfrog"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "RET", "PL", "ASYNC"]
+# E501: the formatter owns line length. RUF001-3: UI copy uses typographic characters on purpose.
+# S603/S607: subprocesses are the product (git, uv, pytest, bump-pydantic) and take list args, never a shell.
+# ASYNC240: small path checks stay inline; the one heavy file operation (copying a repo) runs in a thread.
+ignore = ["ASYNC240", "E501", "PLR0913", "PLR2004", "RUF001", "RUF002", "RUF003", "S101", "S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR2004", "PLC0415", "PLR0915"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["fixtures"]
+addopts = "-q --cov=leapfrog --cov-report=term-missing --cov-fail-under=85"
+markers = ["integration: builds real virtualenvs with uv (needs network for PyPI the first time)"]

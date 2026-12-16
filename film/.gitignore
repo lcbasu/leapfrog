@@ -1,0 +1,15 @@
+# Rendered media, audio and intermediate files: built by ./build.sh, never committed
+out/
+vo/*
+!vo/durations.js
+!vo/words.js
+!vo/words.json
+!vo/durations.json
+vo11/
+stills/
+capture/web/
+node_modules
+*.mp4
+*.wav
+*.mp3
+out-build.log

@@ -1,0 +1,65 @@
+# The Leapfrog benchmark: real public repos pinned at their last Pydantic v1 commit.
+#
+# Each suite was checked green on Pydantic 1.10.27 / Python 3.12 (14 Dec 2026), and none is
+# green on Pydantic 2.14 after bump-pydantic 0.8.0. Clones go to .leapfrog/clones (gitignored).
+# Deselected tests fail on v1 too (noted per repo), so they are outside "the suite".
+# Run: `leapfrog bench` (all) or `leapfrog bench --only pydantic-sqlalchemy`.
+
+[[repo]]
+name = "pydantic-sqlalchemy"
+source = "https://github.com/tiangolo/pydantic-sqlalchemy"
+ref = "658ec5939baa8548e9fea00240da0022fb6e38ab" # 0.0.10
+install = ["-e", "{repo}", "sqlalchemy-utc"]
+pytest_args = ["tests"]
+notes = "Smallest case: the codemod changes nothing; create_model is passed a v1-style config class."
+
+[[repo]]
+name = "fastapi-utils"
+source = "https://github.com/dmontagu/fastapi-utils"
+ref = "3ef27a6f67ac10fae6a8b4816549c0c44567a451"
+# The old Poetry build cannot install editable, so tests import the package from the repo root.
+# Warnings are errors in its config, so test dependencies are pinned to the versions of the day.
+install_v1 = ["fastapi==0.95.0", "starlette==0.26.1", "httpx==0.23.3", "anyio==3.6.2", "pytest-asyncio==0.21.0", "sqlalchemy>=1.4,<2", "requests", "aiofiles"]
+install_v2 = ["fastapi>=0.100,<0.116", "anyio<4", "httpx<0.28", "pytest-asyncio==0.21.0", "sqlalchemy>=1.4,<2", "pydantic-settings", "requests", "aiofiles"]
+test_deps = ["pytest==7.4.4"]
+pytest_args = ["tests"]
+pythonpath = ["."]
+notes = "Almost done after the codemod: the rest is pydantic.typing.is_classvar and BaseConfig."
+
+[[repo]]
+name = "geojson-pydantic"
+source = "https://github.com/developmentseed/geojson-pydantic"
+ref = "8a07ab86373fb289c6a4ce34c2105a777debe380" # 0.6.3
+install = ["-e", "{repo}[test]"]
+pytest_args = ["tests"]
+# Expect Shapely 1 WKT output; Shapely 1 does not build on Python 3.12, so they fail on v1 too.
+deselect = [
+  "tests/test_geometries.py::test_multi_point_valid_coordinates[coordinates1]",
+  "tests/test_geometries.py::test_multi_point_valid_coordinates[coordinates2]",
+  "tests/test_geometries.py::test_multi_point_valid_coordinates[coordinates3]",
+  "tests/test_geometries.py::test_multi_point_valid_coordinates[coordinates4]",
+  "tests/test_geometries.py::test_multi_line_string_valid_coordinates[coordinates6]",
+  "tests/test_geometries.py::test_polygon_with_holes[coordinates2]",
+  "tests/test_geometries.py::test_multi_polygon[coordinates3]",
+]
+notes = "Validators and custom types; ErrorWrapper (removed in v2) breaks collection."
+
+[[repo]]
+name = "pydantic-cli"
+source = "https://github.com/mpkocher/pydantic-cli"
+ref = "50d1edaa239a9b1d16e4f089f5151bd0930d1329" # v4.3.0
+install = ["-e", "{repo}[test]"]
+pytest_args = ["pydantic_cli"]
+notes = "The hard case: v1 internals (ModelField) across 17 files."
+
+[[repo]]
+name = "openapi-schema-pydantic"
+source = "https://github.com/kuimono/openapi-schema-pydantic"
+ref = "6b7cc759a1706fbba379f1fda310d898d684364a" # v1.2.4
+pytest_args = ["tests"]
+# Their expected schema output predates Pydantic 1.10, so they fail on v1 too.
+deselect = [
+  "tests/util/test_pydantic_field.py::test_pydantic_discriminator_schema_generation",
+  "tests/util/test_pydantic_field.py::test_pydantic_discriminator_openapi_generation",
+]
+notes = "The scale case: 54 model files, about 5k lines; const= removed in v2."
