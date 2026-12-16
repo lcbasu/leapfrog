@@ -567,11 +567,12 @@ flowchart TB
     <tr><th>Repo</th><th>Tests</th><th>Codemod alone</th><th>Leapfrog</th><th>Files kept</th><th>Swarm s</th><th>USD</th><th>Patch</th><th>Run</th></tr>
     <tr><td>tinyshop (fixture)</td><td>10</td><td>0.0%</td><td>100.0%</td><td>3/3</td><td>1.8</td><td>$0.0000</td><td>written</td><td><span class="pill p-warn">fake model · CI</span></td></tr>
     <!-- REAL-RESULTS:BEGIN -->
-    <tr><td>pydantic-sqlalchemy</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
-    <tr><td>fastapi-utils</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
-    <tr><td>geojson-pydantic</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
-    <tr><td>pydantic-cli</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
-    <tr><td>openapi-schema-pydantic</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td><span class="pill st-blocked">real run pending</span></td></tr>
+    <tr><td>pydantic-sqlalchemy</td><td>4</td><td>0.0%</td><td>100.0%</td><td>2/2</td><td>22.1</td><td>$0.0221</td><td>written</td><td><span class="pill p-good">real · Fireworks</span></td></tr>
+    <tr><td>fastapi-utils</td><td>62</td><td>88.7%</td><td>100.0%</td><td>4/6</td><td>24.3</td><td>$0.0271</td><td>written</td><td><span class="pill p-good">real · Fireworks</span></td></tr>
+    <tr><td>geojson-pydantic</td><td>127</td><td>0.0%</td><td>100.0%</td><td>4/4</td><td>66.0</td><td>$0.0810</td><td>written</td><td><span class="pill p-good">real · Fireworks</span></td></tr>
+    <tr><td>pydantic-cli</td><td>33</td><td>0.0%</td><td>81.8%</td><td>14/24</td><td>140.5</td><td>$0.2476</td><td>withheld</td><td><span class="pill p-good">real · Fireworks</span></td></tr>
+    <tr><td>openapi-schema-pydantic</td><td>20</td><td>0.0%</td><td>75.0%</td><td>12/13</td><td>134.8</td><td>$0.1991</td><td>withheld</td><td><span class="pill p-good">real · Fireworks</span></td></tr>
+    <tr><td><b>All 5</b></td><td>246</td><td>22.4%</td><td><b>95.5%</b></td><td>36/49</td><td>387.6</td><td>$0.5768</td><td colspan="2"><span class="src">Source: results/20261216T101409Z/bench.json</span></td></tr>
     <!-- REAL-RESULTS:END -->
   </table></div>
   <p class="small">Fake row: the built-in deterministic model, no API call; its 6 calls (9,461 in + 1,024 out tokens) would cost $0.0178 at GLM-5.3 prices. Real rows: written by <code>scripts/real-run.sh</code>.<span class="src">film/capture/fake-run.txt, film/capture/scorecard.json (14 Dec 2026) · high</span></p>

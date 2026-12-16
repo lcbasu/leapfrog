@@ -1,0 +1,50 @@
+{"at":0.0,"data":{"detail":"Preparing geojson-pydantic","name":"setup"},"kind":"phase"}
+{"at":4.611,"data":{"detail":"Running the suite on Pydantic v1","name":"baseline"},"kind":"phase"}
+{"at":8.523,"data":{"label":"v1","passed":127,"total":127},"kind":"score"}
+{"at":8.523,"data":{"detail":"Running bump-pydantic","name":"codemod"},"kind":"phase"}
+{"at":13.44,"data":{"label":"codemod","passed":0,"seconds":4.92,"total":127},"kind":"score"}
+{"at":13.44,"data":{"detail":"Upgrading every remaining file in parallel","name":"swarm"},"kind":"phase"}
+{"at":13.445,"data":{"attempt":0,"path":"geojson_pydantic/features.py","state":"queued"},"kind":"tile"}
+{"at":13.445,"data":{"attempt":0,"path":"geojson_pydantic/geometries.py","state":"queued"},"kind":"tile"}
+{"at":13.445,"data":{"attempt":0,"path":"geojson_pydantic/types.py","state":"queued"},"kind":"tile"}
+{"at":13.445,"data":{"attempt":0,"path":"tests/test_features.py","state":"queued"},"kind":"tile"}
+{"at":13.445,"data":{"files":["geojson_pydantic/features.py","geojson_pydantic/geometries.py","geojson_pydantic/types.py","tests/test_features.py"],"round":1},"kind":"plan"}
+{"at":13.446,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"geojson_pydantic/features.py","state":"working"},"kind":"tile"}
+{"at":13.448,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"geojson_pydantic/geometries.py","state":"working"},"kind":"tile"}
+{"at":13.448,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"geojson_pydantic/types.py","state":"working"},"kind":"tile"}
+{"at":13.449,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"tests/test_features.py","state":"working"},"kind":"tile"}
+{"at":17.76,"data":{"calls":1,"input_tokens":1399,"output_tokens":429,"usd":0.003846},"kind":"usage"}
+{"at":17.762,"data":{"attempt":0,"path":"geojson_pydantic/features.py","state":"verifying"},"kind":"tile"}
+{"at":17.972,"data":{"calls":2,"input_tokens":2417,"output_tokens":920,"usd":0.007432},"kind":"usage"}
+{"at":17.973,"data":{"attempt":0,"path":"geojson_pydantic/types.py","state":"verifying"},"kind":"tile"}
+{"at":18.306,"data":{"attempt":0,"path":"geojson_pydantic/features.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":18.504,"data":{"attempt":0,"path":"geojson_pydantic/types.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":26.348,"data":{"calls":3,"input_tokens":4761,"output_tokens":2743,"usd":0.018735},"kind":"usage"}
+{"at":26.357,"data":{"attempt":0,"path":"tests/test_features.py","state":"verifying"},"kind":"tile"}
+{"at":27.078,"data":{"attempt":0,"path":"tests/test_features.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":33.144,"data":{"calls":4,"input_tokens":8943,"output_tokens":5449,"usd":0.036496},"kind":"usage"}
+{"at":33.148,"data":{"attempt":0,"path":"geojson_pydantic/geometries.py","state":"verifying"},"kind":"tile"}
+{"at":34.373,"data":{"attempt":0,"path":"geojson_pydantic/geometries.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":34.993,"data":{"gained":0,"label":"round 1","passed":0,"total":127},"kind":"score"}
+{"at":34.994,"data":{"attempt":1,"path":"geojson_pydantic/features.py","state":"queued"},"kind":"tile"}
+{"at":34.994,"data":{"attempt":1,"path":"geojson_pydantic/geometries.py","state":"queued"},"kind":"tile"}
+{"at":34.994,"data":{"files":["geojson_pydantic/features.py","geojson_pydantic/geometries.py"],"round":2},"kind":"plan"}
+{"at":34.995,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"geojson_pydantic/features.py","state":"working"},"kind":"tile"}
+{"at":34.997,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"geojson_pydantic/geometries.py","state":"working"},"kind":"tile"}
+{"at":44.36,"data":{"calls":5,"input_tokens":10749,"output_tokens":6461,"usd":0.043477},"kind":"usage"}
+{"at":44.36,"data":{"attempt":1,"path":"geojson_pydantic/features.py","state":"verifying"},"kind":"tile"}
+{"at":45.115,"data":{"attempt":1,"path":"geojson_pydantic/features.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":58.727,"data":{"calls":6,"input_tokens":15401,"output_tokens":9703,"usd":0.064255},"kind":"usage"}
+{"at":58.731,"data":{"attempt":1,"path":"geojson_pydantic/geometries.py","state":"verifying"},"kind":"tile"}
+{"at":59.783,"data":{"attempt":1,"gained":126,"path":"geojson_pydantic/geometries.py","reason":"+126 tests","state":"accepted"},"kind":"tile"}
+{"at":61.075,"data":{"attempt":1,"path":"geojson_pydantic/features.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":61.075,"data":{"gained":126,"label":"round 2","passed":126,"total":127},"kind":"score"}
+{"at":61.076,"data":{"attempt":2,"path":"geojson_pydantic/geometries.py","state":"queued"},"kind":"tile"}
+{"at":61.076,"data":{"files":["geojson_pydantic/geometries.py"],"round":3},"kind":"plan"}
+{"at":61.077,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"geojson_pydantic/geometries.py","state":"working"},"kind":"tile"}
+{"at":78.26,"data":{"calls":7,"input_tokens":18993,"output_tokens":12356,"usd":0.080957},"kind":"usage"}
+{"at":78.265,"data":{"attempt":2,"path":"geojson_pydantic/geometries.py","state":"verifying"},"kind":"tile"}
+{"at":78.928,"data":{"attempt":2,"gained":1,"path":"geojson_pydantic/geometries.py","reason":"+1 tests","state":"accepted"},"kind":"tile"}
+{"at":79.452,"data":{"gained":1,"label":"round 3","passed":127,"total":127},"kind":"score"}
+{"at":79.455,"data":{"detail":"All tests pass","name":"done"},"kind":"phase"}
+{"at":79.455,"data":{"scorecard":{"calls":7,"codemod_passed":0,"codemod_seconds":4.92,"escalate_model":"accounts/fireworks/models/glm-5p3","files_accepted":4,"files_codemod_changed":3,"files_escalated":1,"files_sent":4,"green":true,"input_tokens":18993,"leapfrog_passed":127,"model":"accounts/fireworks/models/glm-5p3","output_tokens":12356,"patch":"leapfrog.patch","remaining_failures":[],"repo":"geojson-pydantic","rounds":3,"stopped_by_budget":false,"suite":127,"swarm_seconds":66.01,"total_seconds":79.46,"usd":0.080957}},"kind":"done"}

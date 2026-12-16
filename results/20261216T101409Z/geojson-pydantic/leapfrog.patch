@@ -1,0 +1,223 @@
+diff --git a/geojson_pydantic/features.py b/geojson_pydantic/features.py
+--- a/geojson_pydantic/features.py
++++ b/geojson_pydantic/features.py
+@@ -2,8 +2,7 @@
+ 
+ from typing import Any, Dict, Generic, Iterator, List, Literal, Optional, TypeVar, Union
+ 
+-from pydantic import BaseModel, Field, StrictInt, StrictStr, validator
+-from pydantic.generics import GenericModel
++from pydantic import BaseModel, Field, StrictInt, StrictStr, field_validator
+ 
+ from geojson_pydantic.geo_interface import GeoInterfaceMixin
+ from geojson_pydantic.geometries import Geometry, GeometryCollection
+@@ -13,7 +12,7 @@
+ Geom = TypeVar("Geom", bound=Union[Geometry, GeometryCollection])
+ 
+ 
+-class Feature(GenericModel, Generic[Geom, Props], GeoInterfaceMixin):
++class Feature(BaseModel, Generic[Geom, Props], GeoInterfaceMixin):
+     """Feature Model"""
+ 
+     type: Literal["Feature"]
+@@ -22,9 +21,10 @@
+     id: Optional[Union[StrictInt, StrictStr]] = None
+     bbox: Optional[BBox] = None
+ 
+-    _validate_bbox = validator("bbox", allow_reuse=True)(validate_bbox)
++    _validate_bbox = field_validator("bbox")(validate_bbox)
+ 
+-    @validator("geometry", pre=True, always=True)
++    @field_validator("geometry", mode="before")
++    @classmethod
+     def set_geometry(cls, geometry: Any) -> Any:
+         """set geometry from geo interface or input"""
+         if hasattr(geometry, "__geo_interface__"):
+@@ -33,7 +33,7 @@
+         return geometry
+ 
+ 
+-class FeatureCollection(GenericModel, Generic[Geom, Props], GeoInterfaceMixin):
++class FeatureCollection(BaseModel, Generic[Geom, Props], GeoInterfaceMixin):
+     """FeatureCollection Model"""
+ 
+     type: Literal["FeatureCollection"]
+@@ -52,4 +52,4 @@
+         """get feature at a given index"""
+         return self.features[index]
+ 
+-    _validate_bbox = validator("bbox", allow_reuse=True)(validate_bbox)
++    _validate_bbox = field_validator("bbox")(validate_bbox)
+diff --git a/geojson_pydantic/geometries.py b/geojson_pydantic/geometries.py
+--- a/geojson_pydantic/geometries.py
++++ b/geojson_pydantic/geometries.py
+@@ -5,8 +5,7 @@
+ import warnings
+ from typing import Any, Iterator, List, Literal, Optional, Union
+ 
+-from pydantic import BaseModel, Field, ValidationError, validator
+-from pydantic.error_wrappers import ErrorWrapper
++from pydantic import field_validator, BaseModel, Field, ValidationError
+ from typing_extensions import Annotated
+ 
+ from geojson_pydantic.geo_interface import GeoInterfaceMixin
+@@ -77,7 +76,7 @@
+     """Base class for geometry models"""
+ 
+     type: str
+-    coordinates: Any
++    coordinates: Any = None
+     bbox: Optional[BBox] = None
+ 
+     @abc.abstractmethod
+@@ -108,7 +107,11 @@
+ 
+         return wkt
+ 
+-    _validate_bbox = validator("bbox", allow_reuse=True)(validate_bbox)
++    @field_validator("bbox")
++    @classmethod
++    def _validate_bbox(cls, v):
++        """Validate BBox values."""
++        return validate_bbox(v)
+ 
+ 
+ class Point(_GeometryBase):
+@@ -171,7 +174,7 @@
+ 
+     @property
+     def has_z(self) -> bool:
+-        """Checks if any coordinate has a Z value."""
++        """Checks if any position in a list has a Z."""
+         return _lines_has_z(self.coordinates)
+ 
+ 
+@@ -185,7 +188,8 @@
+         """return WKT coordinates."""
+         return _lines_wtk_coordinates(coordinates, force_z)
+ 
+-    @validator("coordinates")
++    @field_validator("coordinates")
++    @classmethod
+     def check_closure(cls, coordinates: List) -> List:
+         """Validate that Polygon is closed (first and last coordinate are the same)."""
+         if any(ring[-1] != ring[0] for ring in coordinates):
+@@ -238,7 +242,8 @@
+         """Checks if any coordinates have a Z value."""
+         return any(_lines_has_z(polygon) for polygon in self.coordinates)
+ 
+-    @validator("coordinates")
++    @field_validator("coordinates")
++    @classmethod
+     def check_closure(cls, coordinates: List) -> List:
+         """Validate that Polygon is closed (first and last coordinate are the same)."""
+         if any(ring[-1] != ring[0] for polygon in coordinates for ring in polygon):
+@@ -290,9 +295,14 @@
+         z = " Z " if "Z" in geometries else " "
+         return f"{self.type.upper()}{z}{geometries}"
+ 
+-    _validate_bbox = validator("bbox", allow_reuse=True)(validate_bbox)
+-
+-    @validator("geometries")
++    @field_validator("bbox")
++    @classmethod
++    def _validate_bbox(cls, v):
++        """Validate BBox values."""
++        return validate_bbox(v)
++
++    @field_validator("geometries")
++    @classmethod
+     def check_geometries(cls, geometries: List) -> List:
+         """Add warnings for conditions the spec does not explicitly forbid."""
+         if len(geometries) == 1:
+@@ -316,25 +326,40 @@
+     reads the `"type"` field and returns the correct pydantic Geometry model.
+     """
+     if "type" not in obj:
+-        raise ValidationError(
+-            errors=[
+-                ErrorWrapper(ValueError("Missing 'type' field in geometry"), loc="type")
++        raise ValidationError.from_exception_data(
++            title=_GeometryBase.__name__,
++            line_errors=[
++                {
++                    "type": "missing",
++                    "loc": ("type",),
++                    "input": obj,
++                    "msg": "Missing 'type' field in geometry",
++                }
+             ],
+-            model=_GeometryBase,
+         )
+     if obj["type"] == "Point":
+-        return Point.parse_obj(obj)
++        return Point.model_validate(obj)
+     elif obj["type"] == "MultiPoint":
+-        return MultiPoint.parse_obj(obj)
++        return MultiPoint.model_validate(obj)
+     elif obj["type"] == "LineString":
+-        return LineString.parse_obj(obj)
++        return LineString.model_validate(obj)
+     elif obj["type"] == "MultiLineString":
+-        return MultiLineString.parse_obj(obj)
++        return MultiLineString.model_validate(obj)
+     elif obj["type"] == "Polygon":
+-        return Polygon.parse_obj(obj)
++        return Polygon.model_validate(obj)
+     elif obj["type"] == "MultiPolygon":
+-        return MultiPolygon.parse_obj(obj)
+-    raise ValidationError(
+-        errors=[ErrorWrapper(ValueError("Unknown type"), loc="type")],
+-        model=_GeometryBase,
+-    )
++        return MultiPolygon.model_validate(obj)
++    raise ValidationError.from_exception_data(
++        title=_GeometryBase.__name__,
++        line_errors=[
++            {
++                "type": "literal_error",
++                "loc": ("type",),
++                "input": obj.get("type"),
++                "ctx": {
++                    "expected": "'Point', 'MultiPoint', 'LineString', "
++                    "'MultiLineString', 'Polygon' or 'MultiPolygon'"
++                },
++            }
++        ],
++    )
+diff --git a/geojson_pydantic/types.py b/geojson_pydantic/types.py
+--- a/geojson_pydantic/types.py
++++ b/geojson_pydantic/types.py
+@@ -2,7 +2,8 @@
+ 
+ from typing import TYPE_CHECKING, List, Optional, Tuple, TypeVar, Union
+ 
+-from pydantic import conlist
++from pydantic import Field
++from typing_extensions import Annotated
+ 
+ T = TypeVar("T")
+ 
+@@ -48,8 +49,8 @@
+     LineStringCoords = List[Position]
+     LinearRing = List[Position]
+ else:
+-    LineStringCoords = conlist(Position, min_items=2)
+-    LinearRing = conlist(Position, min_items=4)
++    LineStringCoords = Annotated[List[Position], Field(min_length=2)]
++    LinearRing = Annotated[List[Position], Field(min_length=4)]
+ 
+ MultiPointCoords = List[Position]
+ MultiLineStringCoords = List[LineStringCoords]
+diff --git a/tests/test_features.py b/tests/test_features.py
+--- a/tests/test_features.py
++++ b/tests/test_features.py
+@@ -174,7 +174,7 @@
+         __geo_interface__ = {"type": "Point", "coordinates": (0.0, 0.0)}
+ 
+     feat = Feature(type="Feature", geometry=Pointy(), properties={})
+-    assert feat.geometry.dict(exclude_unset=True) == Pointy.__geo_interface__
++    assert feat.geometry.model_dump(exclude_unset=True) == Pointy.__geo_interface__
+ 
+ 
+ def test_feature_with_null_geometry():

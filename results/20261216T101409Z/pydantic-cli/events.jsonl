@@ -1,0 +1,227 @@
+{"at":0.0,"data":{"detail":"Preparing pydantic-cli","name":"setup"},"kind":"phase"}
+{"at":3.687,"data":{"detail":"Running the suite on Pydantic v1","name":"baseline"},"kind":"phase"}
+{"at":7.296,"data":{"label":"v1","passed":33,"total":33},"kind":"score"}
+{"at":7.297,"data":{"detail":"Running bump-pydantic","name":"codemod"},"kind":"phase"}
+{"at":12.003,"data":{"label":"codemod","passed":0,"seconds":4.7,"total":33},"kind":"score"}
+{"at":12.003,"data":{"detail":"Upgrading every remaining file in parallel","name":"swarm"},"kind":"phase"}
+{"at":12.013,"data":{"attempt":0,"path":"pydantic_cli/__init__.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_schema.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean_and_config.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_custom.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_enum_by_name.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_json_config.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"attempt":0,"path":"pydantic_cli/examples/subparser.py","state":"queued"},"kind":"tile"}
+{"at":12.014,"data":{"files":["pydantic_cli/__init__.py","pydantic_cli/examples/simple_schema.py","pydantic_cli/examples/simple_with_boolean_and_config.py","pydantic_cli/examples/simple_with_boolean_custom.py","pydantic_cli/examples/simple_with_custom.py","pydantic_cli/examples/simple_with_custom_and_setup_log.py","pydantic_cli/examples/simple_with_enum_by_name.py","pydantic_cli/examples/simple_with_json_config.py","pydantic_cli/examples/simple_with_json_config_not_found.py","pydantic_cli/examples/simple_with_shell_autocomplete_support.py","pydantic_cli/examples/subparser.py"],"round":1},"kind":"plan"}
+{"at":12.017,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/__init__.py","state":"working"},"kind":"tile"}
+{"at":12.018,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_schema.py","state":"working"},"kind":"tile"}
+{"at":12.019,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_boolean_and_config.py","state":"working"},"kind":"tile"}
+{"at":12.019,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_boolean_custom.py","state":"working"},"kind":"tile"}
+{"at":12.02,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_custom.py","state":"working"},"kind":"tile"}
+{"at":12.02,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"working"},"kind":"tile"}
+{"at":12.021,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_enum_by_name.py","state":"working"},"kind":"tile"}
+{"at":12.021,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_json_config.py","state":"working"},"kind":"tile"}
+{"at":12.022,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"working"},"kind":"tile"}
+{"at":12.022,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"working"},"kind":"tile"}
+{"at":12.023,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/subparser.py","state":"working"},"kind":"tile"}
+{"at":14.729,"data":{"calls":1,"input_tokens":790,"output_tokens":215,"usd":0.002052},"kind":"usage"}
+{"at":14.73,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"verifying"},"kind":"tile"}
+{"at":14.737,"data":{"calls":2,"input_tokens":1549,"output_tokens":415,"usd":0.003995},"kind":"usage"}
+{"at":14.737,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean_and_config.py","reason":"not valid Python (line 15)","state":"rejected"},"kind":"tile"}
+{"at":15.245,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":15.377,"data":{"calls":3,"input_tokens":2408,"output_tokens":711,"usd":0.0065},"kind":"usage"}
+{"at":15.378,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"verifying"},"kind":"tile"}
+{"at":15.38,"data":{"calls":4,"input_tokens":3245,"output_tokens":980,"usd":0.008855},"kind":"usage"}
+{"at":15.381,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_custom.py","state":"verifying"},"kind":"tile"}
+{"at":15.681,"data":{"calls":5,"input_tokens":4179,"output_tokens":1345,"usd":0.011769},"kind":"usage"}
+{"at":15.682,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_enum_by_name.py","state":"verifying"},"kind":"tile"}
+{"at":15.946,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_custom.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":15.946,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":16.195,"data":{"calls":6,"input_tokens":5261,"output_tokens":1803,"usd":0.015299},"kind":"usage"}
+{"at":16.196,"data":{"attempt":0,"path":"pydantic_cli/examples/subparser.py","state":"verifying"},"kind":"tile"}
+{"at":16.204,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_enum_by_name.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":16.661,"data":{"calls":7,"input_tokens":6289,"output_tokens":2268,"usd":0.018784},"kind":"usage"}
+{"at":16.661,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_schema.py","state":"verifying"},"kind":"tile"}
+{"at":16.704,"data":{"calls":8,"input_tokens":7380,"output_tokens":2779,"usd":0.02256},"kind":"usage"}
+{"at":16.704,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"verifying"},"kind":"tile"}
+{"at":16.719,"data":{"attempt":0,"path":"pydantic_cli/examples/subparser.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":17.182,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_schema.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":17.218,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":17.477,"data":{"calls":9,"input_tokens":8340,"output_tokens":3340,"usd":0.026372},"kind":"usage"}
+{"at":17.477,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_json_config.py","state":"verifying"},"kind":"tile"}
+{"at":17.994,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_json_config.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":19.613,"data":{"calls":10,"input_tokens":9845,"output_tokens":4291,"usd":0.032663},"kind":"usage"}
+{"at":19.613,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","state":"verifying"},"kind":"tile"}
+{"at":20.136,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":119.714,"data":{"calls":11,"input_tokens":17899,"output_tokens":18595,"usd":0.106877},"kind":"usage"}
+{"at":119.722,"data":{"attempt":0,"path":"pydantic_cli/__init__.py","state":"verifying"},"kind":"tile"}
+{"at":120.783,"data":{"attempt":0,"gained":21,"path":"pydantic_cli/__init__.py","reason":"+21 tests","state":"accepted"},"kind":"tile"}
+{"at":121.482,"data":{"gained":3,"label":"round 1","passed":3,"total":33},"kind":"score"}
+{"at":121.485,"data":{"attempt":0,"path":"pydantic_cli/core.py","state":"queued"},"kind":"tile"}
+{"at":121.485,"data":{"attempt":0,"path":"pydantic_cli/examples/simple.py","state":"queued"},"kind":"tile"}
+{"at":121.485,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_schema.py","state":"queued"},"kind":"tile"}
+{"at":121.485,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_enum.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_enum_by_name.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_json_config.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_list.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":1,"path":"pydantic_cli/examples/subparser.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple.py","state":"queued"},"kind":"tile"}
+{"at":121.486,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_boolean.py","state":"queued"},"kind":"tile"}
+{"at":121.487,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_boolean_custom.py","state":"queued"},"kind":"tile"}
+{"at":121.487,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_enum.py","state":"queued"},"kind":"tile"}
+{"at":121.487,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","state":"queued"},"kind":"tile"}
+{"at":121.487,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_list.py","state":"queued"},"kind":"tile"}
+{"at":121.487,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_with_json_config.py","state":"queued"},"kind":"tile"}
+{"at":121.487,"data":{"files":["pydantic_cli/core.py","pydantic_cli/examples/simple.py","pydantic_cli/examples/simple_schema.py","pydantic_cli/examples/simple_with_boolean.py","pydantic_cli/examples/simple_with_boolean_custom.py","pydantic_cli/examples/simple_with_custom.py","pydantic_cli/examples/simple_with_custom_and_setup_log.py","pydantic_cli/examples/simple_with_enum.py","pydantic_cli/examples/simple_with_enum_by_name.py","pydantic_cli/examples/simple_with_json_config.py","pydantic_cli/examples/simple_with_json_config_not_found.py","pydantic_cli/examples/simple_with_list.py","pydantic_cli/examples/simple_with_shell_autocomplete_support.py","pydantic_cli/examples/subparser.py","pydantic_cli/tests/test_examples_simple.py","pydantic_cli/tests/test_examples_simple_with_boolean.py","pydantic_cli/tests/test_examples_simple_with_boolean_custom.py","pydantic_cli/tests/test_examples_simple_with_enum.py","pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","pydantic_cli/tests/test_examples_simple_with_list.py","pydantic_cli/tests/test_examples_with_json_config.py"],"round":2},"kind":"plan"}
+{"at":121.489,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/core.py","state":"working"},"kind":"tile"}
+{"at":121.49,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple.py","state":"working"},"kind":"tile"}
+{"at":121.491,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_schema.py","state":"working"},"kind":"tile"}
+{"at":121.492,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_boolean.py","state":"working"},"kind":"tile"}
+{"at":121.493,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_boolean_custom.py","state":"working"},"kind":"tile"}
+{"at":121.493,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_custom.py","state":"working"},"kind":"tile"}
+{"at":121.494,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"working"},"kind":"tile"}
+{"at":121.494,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_enum.py","state":"working"},"kind":"tile"}
+{"at":121.495,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_enum_by_name.py","state":"working"},"kind":"tile"}
+{"at":121.496,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_json_config.py","state":"working"},"kind":"tile"}
+{"at":121.496,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"working"},"kind":"tile"}
+{"at":121.497,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_list.py","state":"working"},"kind":"tile"}
+{"at":121.497,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"working"},"kind":"tile"}
+{"at":121.5,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/subparser.py","state":"working"},"kind":"tile"}
+{"at":121.501,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple.py","state":"working"},"kind":"tile"}
+{"at":121.502,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_boolean.py","state":"working"},"kind":"tile"}
+{"at":121.502,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_boolean_custom.py","state":"working"},"kind":"tile"}
+{"at":121.503,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_enum.py","state":"working"},"kind":"tile"}
+{"at":121.504,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","state":"working"},"kind":"tile"}
+{"at":121.504,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_list.py","state":"working"},"kind":"tile"}
+{"at":121.505,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_with_json_config.py","state":"working"},"kind":"tile"}
+{"at":124.505,"data":{"calls":12,"input_tokens":19107,"output_tokens":18829,"usd":0.109597},"kind":"usage"}
+{"at":124.506,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_boolean_custom.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":124.531,"data":{"calls":13,"input_tokens":20135,"output_tokens":18997,"usd":0.111776},"kind":"usage"}
+{"at":124.532,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":124.548,"data":{"calls":14,"input_tokens":21705,"output_tokens":19235,"usd":0.115021},"kind":"usage"}
+{"at":124.548,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_enum.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":124.727,"data":{"calls":15,"input_tokens":22807,"output_tokens":19428,"usd":0.117413},"kind":"usage"}
+{"at":124.727,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_list.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":124.85,"data":{"calls":16,"input_tokens":25137,"output_tokens":19700,"usd":0.121872},"kind":"usage"}
+{"at":124.85,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":124.991,"data":{"calls":17,"input_tokens":26893,"output_tokens":20013,"usd":0.125707},"kind":"usage"}
+{"at":124.994,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_with_json_config.py","state":"verifying"},"kind":"tile"}
+{"at":125.07,"data":{"calls":18,"input_tokens":28845,"output_tokens":20293,"usd":0.129672},"kind":"usage"}
+{"at":125.07,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_simple_with_boolean.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":125.516,"data":{"calls":19,"input_tokens":30466,"output_tokens":20611,"usd":0.133341},"kind":"usage"}
+{"at":125.517,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_enum.py","state":"verifying"},"kind":"tile"}
+{"at":125.768,"data":{"attempt":0,"path":"pydantic_cli/tests/test_examples_with_json_config.py","reason":"fewer v1 idioms, no test lost","state":"accepted"},"kind":"tile"}
+{"at":126.253,"data":{"calls":20,"input_tokens":31474,"output_tokens":21044,"usd":0.136657},"kind":"usage"}
+{"at":126.253,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"verifying"},"kind":"tile"}
+{"at":126.401,"data":{"attempt":0,"gained":2,"path":"pydantic_cli/examples/simple_with_enum.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":127.04,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":127.289,"data":{"calls":21,"input_tokens":32586,"output_tokens":21677,"usd":0.140999},"kind":"usage"}
+{"at":127.294,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_schema.py","state":"verifying"},"kind":"tile"}
+{"at":127.339,"data":{"calls":22,"input_tokens":34543,"output_tokens":22155,"usd":0.145842},"kind":"usage"}
+{"at":127.339,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_boolean.py","state":"verifying"},"kind":"tile"}
+{"at":127.514,"data":{"calls":23,"input_tokens":37028,"output_tokens":22761,"usd":0.151988},"kind":"usage"}
+{"at":127.517,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_enum_by_name.py","state":"verifying"},"kind":"tile"}
+{"at":127.72,"data":{"calls":24,"input_tokens":37958,"output_tokens":23337,"usd":0.155824},"kind":"usage"}
+{"at":127.721,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom.py","state":"verifying"},"kind":"tile"}
+{"at":127.844,"data":{"calls":25,"input_tokens":39052,"output_tokens":23862,"usd":0.159666},"kind":"usage"}
+{"at":127.844,"data":{"attempt":0,"path":"pydantic_cli/examples/simple.py","reason":"not valid Python (line 1)","state":"rejected"},"kind":"tile"}
+{"at":128.186,"data":{"calls":26,"input_tokens":40015,"output_tokens":24533,"usd":0.163966},"kind":"usage"}
+{"at":128.187,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"verifying"},"kind":"tile"}
+{"at":128.255,"data":{"calls":27,"input_tokens":41122,"output_tokens":25232,"usd":0.168592},"kind":"usage"}
+{"at":128.255,"data":{"attempt":1,"path":"pydantic_cli/examples/subparser.py","state":"verifying"},"kind":"tile"}
+{"at":128.375,"data":{"attempt":0,"gained":3,"path":"pydantic_cli/examples/simple_with_boolean.py","reason":"+3 tests","state":"accepted"},"kind":"tile"}
+{"at":128.462,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_schema.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":128.676,"data":{"attempt":1,"gained":2,"path":"pydantic_cli/examples/simple_with_enum_by_name.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":128.744,"data":{"calls":28,"input_tokens":42305,"output_tokens":26044,"usd":0.173821},"kind":"usage"}
+{"at":128.745,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"verifying"},"kind":"tile"}
+{"at":128.994,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":129.287,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":129.332,"data":{"attempt":1,"path":"pydantic_cli/examples/subparser.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":129.729,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":130.131,"data":{"calls":29,"input_tokens":44297,"output_tokens":27091,"usd":0.181216},"kind":"usage"}
+{"at":130.132,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","state":"verifying"},"kind":"tile"}
+{"at":130.877,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":132.879,"data":{"calls":30,"input_tokens":46226,"output_tokens":28223,"usd":0.188898},"kind":"usage"}
+{"at":132.88,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_json_config.py","state":"verifying"},"kind":"tile"}
+{"at":133.632,"data":{"calls":31,"input_tokens":47378,"output_tokens":29346,"usd":0.195452},"kind":"usage"}
+{"at":133.632,"data":{"attempt":0,"path":"pydantic_cli/examples/simple_with_list.py","reason":"not valid Python (line 18)","state":"rejected"},"kind":"tile"}
+{"at":133.737,"data":{"attempt":1,"gained":2,"path":"pydantic_cli/examples/simple_with_json_config.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":134.234,"data":{"calls":32,"input_tokens":50695,"output_tokens":30950,"usd":0.207153},"kind":"usage"}
+{"at":134.238,"data":{"attempt":0,"path":"pydantic_cli/core.py","state":"verifying"},"kind":"tile"}
+{"at":134.808,"data":{"attempt":0,"gained":12,"path":"pydantic_cli/core.py","reason":"+12 tests","state":"accepted"},"kind":"tile"}
+{"at":136.364,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_schema.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.364,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_boolean_custom.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.364,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.364,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.365,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.365,"data":{"attempt":1,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.365,"data":{"attempt":1,"path":"pydantic_cli/examples/subparser.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":136.365,"data":{"gained":12,"label":"round 2","passed":15,"total":33},"kind":"score"}
+{"at":136.368,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_schema.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_custom.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":2,"path":"pydantic_cli/examples/subparser.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":0,"path":"pydantic_cli/tests/__init__.py","state":"queued"},"kind":"tile"}
+{"at":136.368,"data":{"attempt":1,"path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","state":"queued"},"kind":"tile"}
+{"at":136.369,"data":{"files":["pydantic_cli/examples/simple_schema.py","pydantic_cli/examples/simple_with_custom.py","pydantic_cli/examples/simple_with_custom_and_setup_log.py","pydantic_cli/examples/simple_with_json_config_not_found.py","pydantic_cli/examples/simple_with_shell_autocomplete_support.py","pydantic_cli/examples/subparser.py","pydantic_cli/tests/__init__.py","pydantic_cli/tests/test_examples_simple_with_enum_by_name.py"],"round":3},"kind":"plan"}
+{"at":136.369,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_schema.py","state":"working"},"kind":"tile"}
+{"at":136.371,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_custom.py","state":"working"},"kind":"tile"}
+{"at":136.372,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"working"},"kind":"tile"}
+{"at":136.372,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"working"},"kind":"tile"}
+{"at":136.374,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"working"},"kind":"tile"}
+{"at":136.376,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/examples/subparser.py","state":"working"},"kind":"tile"}
+{"at":136.379,"data":{"attempt":0,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/__init__.py","state":"working"},"kind":"tile"}
+{"at":136.381,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","state":"working"},"kind":"tile"}
+{"at":139.638,"data":{"calls":33,"input_tokens":51801,"output_tokens":31237,"usd":0.209964},"kind":"usage"}
+{"at":139.638,"data":{"attempt":1,"path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":139.896,"data":{"calls":34,"input_tokens":52983,"output_tokens":31566,"usd":0.213067},"kind":"usage"}
+{"at":139.897,"data":{"attempt":0,"path":"pydantic_cli/tests/__init__.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":140.479,"data":{"calls":35,"input_tokens":53913,"output_tokens":31987,"usd":0.216221},"kind":"usage"}
+{"at":140.48,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_custom.py","state":"verifying"},"kind":"tile"}
+{"at":140.799,"data":{"calls":36,"input_tokens":54876,"output_tokens":32424,"usd":0.219492},"kind":"usage"}
+{"at":140.8,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","state":"verifying"},"kind":"tile"}
+{"at":141.159,"data":{"attempt":2,"gained":2,"path":"pydantic_cli/examples/simple_with_custom.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":141.477,"data":{"attempt":2,"gained":2,"path":"pydantic_cli/examples/simple_with_shell_autocomplete_support.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":141.593,"data":{"calls":37,"input_tokens":55884,"output_tokens":32884,"usd":0.222927},"kind":"usage"}
+{"at":141.594,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","state":"verifying"},"kind":"tile"}
+{"at":141.786,"data":{"calls":38,"input_tokens":56996,"output_tokens":33511,"usd":0.227243},"kind":"usage"}
+{"at":141.787,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_schema.py","state":"verifying"},"kind":"tile"}
+{"at":142.413,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","reason":"no gain alone; trying together","state":"verifying"},"kind":"tile"}
+{"at":142.598,"data":{"attempt":2,"gained":3,"path":"pydantic_cli/examples/simple_schema.py","reason":"+3 tests","state":"accepted"},"kind":"tile"}
+{"at":143.265,"data":{"calls":39,"input_tokens":58179,"output_tokens":34379,"usd":0.232718},"kind":"usage"}
+{"at":143.266,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","state":"verifying"},"kind":"tile"}
+{"at":143.848,"data":{"attempt":2,"gained":3,"path":"pydantic_cli/examples/simple_with_custom_and_setup_log.py","reason":"+3 tests","state":"accepted"},"kind":"tile"}
+{"at":144.265,"data":{"calls":40,"input_tokens":59286,"output_tokens":35313,"usd":0.238378},"kind":"usage"}
+{"at":144.266,"data":{"attempt":2,"path":"pydantic_cli/examples/subparser.py","state":"verifying"},"kind":"tile"}
+{"at":144.924,"data":{"attempt":2,"gained":2,"path":"pydantic_cli/examples/subparser.py","reason":"+2 tests","state":"accepted"},"kind":"tile"}
+{"at":146.259,"data":{"attempt":2,"path":"pydantic_cli/examples/simple_with_json_config_not_found.py","reason":"earlier change kept (no test gained, alone or together)","state":"accepted"},"kind":"tile"}
+{"at":146.26,"data":{"gained":12,"label":"round 3","passed":27,"total":33},"kind":"score"}
+{"at":146.263,"data":{"attempt":1,"path":"pydantic_cli/tests/__init__.py","state":"queued"},"kind":"tile"}
+{"at":146.263,"data":{"attempt":2,"path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","state":"queued"},"kind":"tile"}
+{"at":146.263,"data":{"files":["pydantic_cli/tests/__init__.py","pydantic_cli/tests/test_examples_simple_with_enum_by_name.py"],"round":4},"kind":"plan"}
+{"at":146.263,"data":{"attempt":1,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/__init__.py","state":"working"},"kind":"tile"}
+{"at":146.265,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","state":"working"},"kind":"tile"}
+{"at":149.174,"data":{"calls":41,"input_tokens":60468,"output_tokens":35642,"usd":0.24148},"kind":"usage"}
+{"at":149.175,"data":{"attempt":1,"path":"pydantic_cli/tests/__init__.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":149.342,"data":{"calls":42,"input_tokens":61574,"output_tokens":35944,"usd":0.244357},"kind":"usage"}
+{"at":149.342,"data":{"attempt":2,"path":"pydantic_cli/tests/test_examples_simple_with_enum_by_name.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":149.343,"data":{"gained":0,"label":"round 4","passed":27,"total":33},"kind":"score"}
+{"at":149.353,"data":{"attempt":2,"path":"pydantic_cli/tests/__init__.py","state":"queued"},"kind":"tile"}
+{"at":149.353,"data":{"files":["pydantic_cli/tests/__init__.py"],"round":5},"kind":"plan"}
+{"at":149.354,"data":{"attempt":2,"model":"accounts/fireworks/models/glm-5p3","path":"pydantic_cli/tests/__init__.py","state":"working"},"kind":"tile"}
+{"at":152.486,"data":{"calls":43,"input_tokens":62756,"output_tokens":36295,"usd":0.247556},"kind":"usage"}
+{"at":152.486,"data":{"attempt":2,"path":"pydantic_cli/tests/__init__.py","reason":"no change","state":"rejected"},"kind":"tile"}
+{"at":152.487,"data":{"gained":0,"label":"round 5","passed":27,"total":33},"kind":"score"}
+{"at":152.487,"data":{"detail":"Finished with failing tests","name":"done"},"kind":"phase"}
+{"at":152.487,"data":{"scorecard":{"calls":43,"codemod_passed":0,"codemod_seconds":4.7,"escalate_model":"accounts/fireworks/models/glm-5p3","files_accepted":14,"files_codemod_changed":11,"files_escalated":7,"files_sent":24,"green":false,"input_tokens":62756,"leapfrog_passed":27,"model":"accounts/fireworks/models/glm-5p3","output_tokens":36295,"patch":null,"remaining_failures":["pydantic_cli.tests.test_examples_simple_with_enum_by_name.TestExamples::test_case_insensitive","pydantic_cli.tests.test_examples_simple_with_enum_by_name.TestExamples::test_simple_01","pydantic_cli.tests.test_examples_simple_with_json_config_and_env.TestExamples::test_simple_01","pydantic_cli.tests.test_examples_simple_with_json_config_and_env.TestExamples::test_simple_02","pydantic_cli.tests.test_examples_simple_with_json_config_not_found.TestExamples::test_simple_01","pydantic_cli.tests.test_examples_simple_with_json_config_not_found.TestExamples::test_simple_02"],"repo":"pydantic-cli","rounds":5,"stopped_by_budget":false,"suite":33,"swarm_seconds":140.48,"total_seconds":152.49,"usd":0.247556}},"kind":"done"}
