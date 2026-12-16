@@ -116,10 +116,11 @@
     show($("rs-patch"), seg(t, RS.patch - 0.1, RS.patch + 0.4), 10);
   }
 
-  // 7 · real run: placeholder rows until results exist
-  const REPOS = ["pydantic-sqlalchemy", "fastapi-utils", "geojson-pydantic", "pydantic-cli", "openapi-schema-pydantic"];
+  // 7 · real run: results/20261216T101409Z/bench.json (GLM-5.3 on Fireworks, 16 Dec 2026)
+  const REAL = [["pydantic-sqlalchemy", 4, "0.0%", "100.0%", "0.4", "$0.02", true], ["fastapi-utils", 62, "88.7%", "100.0%", "0.4", "$0.03", true], ["geojson-pydantic", 127, "0.0%", "100.0%", "1.1", "$0.08", true], ["pydantic-cli", 33, "0.0%", "81.8%", "2.3", "$0.25", false], ["openapi-schema-pydantic", 20, "0.0%", "75.0%", "2.2", "$0.20", false]];
   const rr = $("rr");
-  for (const r of REPOS) rr.insertAdjacentHTML("beforeend", `<tr><td class="r">${r}</td>${'<td><span class="pend">pending</span></td>'.repeat(5)}</tr>`);
+  for (const [repo, n, cm, lf, min, usd, green] of REAL) rr.insertAdjacentHTML("beforeend",
+    `<tr><td class="r">${repo}</td><td>${n}</td><td>${cm}</td><td style="color:${green ? "var(--good)" : "var(--ink)"};font-weight:700">${lf}${green ? "" : " · patch withheld"}</td><td>${min}</td><td>${usd}</td></tr>`);
   const RR = [...rr.querySelectorAll("tr")].slice(1);
   function real(t) {
     const u = t - T.real.start;

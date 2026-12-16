@@ -41,8 +41,8 @@
   {
    "id": "real",
    "tag": "confident",
-   "line": "On five real open-source repos, with GLM five point three on Fireworks, Leapfrog passed [REAL_PCT] of tests, against [CODEMOD_PCT] for the codemod alone, in [MINUTES] minutes, for [USD].",
-   "shows": "PLACEHOLDER: the five benchmark repos with empty cells marked 'real run pending'."
+   "line": "On five real open-source repos, with GLM five point three on Fireworks, Leapfrog passed ninety-five point five percent of tests, against twenty-two point four percent for the codemod alone, in six and a half minutes, for fifty-eight cents.",
+   "shows": "the five benchmark repos with real per-repo results from results/20261216T101409Z: 95.5% vs 22.4%, 6.5 min, $0.58; two repos keep their patch withheld because tests still fail."
   },
   {
    "id": "rules",

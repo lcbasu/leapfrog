@@ -26,8 +26,8 @@ This is the built-in test model on our fixture: two rounds later, ten of ten pas
    On screen: 0/10 to 10/10, the real patch (capture/tinyshop.patch), labelled fake model, CI fixture, $0.
 
 7. real [confident]
-On five real open-source repos, with GLM five point three on Fireworks, Leapfrog passed [REAL_PCT] of tests, against [CODEMOD_PCT] for the codemod alone, in [MINUTES] minutes, for [USD].
-   On screen: PLACEHOLDER: the five benchmark repos with empty cells marked 'real run pending'.
+On five real open-source repos, with GLM five point three on Fireworks, Leapfrog passed ninety-five point five percent of tests, against twenty-two point four percent for the codemod alone, in six and a half minutes, for fifty-eight cents.
+   On screen: the five benchmark repos with real per-repo results from results/20261216T101409Z: 95.5% vs 22.4%, 6.5 min, $0.58; two repos keep their patch withheld because tests still fail.
 
 8. rules [reassuring]
 Open-weight models only, checked before any call. And a hard spend cap that holds even with every worker in flight.
