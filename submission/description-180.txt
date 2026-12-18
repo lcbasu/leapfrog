@@ -1,1 +1,1 @@
-For Python teams stuck on Pydantic v1: Leapfrog upgrades a whole repo to v2 in parallel on Fireworks models and keeps only changes your own tests pass. 95.5% vs 22.4% for the codemod.
+For Python teams stuck on Pydantic v1: Leapfrog upgrades a whole repo to v2 in parallel on Fireworks models and keeps only changes your tests pass. 95.5% vs 22.4% for the codemod.
