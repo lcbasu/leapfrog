@@ -1,0 +1,22 @@
+Leapfrog: what to record in YOUR OWN voice (rules: AI voiceover = ineligible)
+Phone voice memo is fine. Read at a normal pace, about 90 seconds. Save it as
+~/Developer/leapfrog/submission/voice.m4a (or any audio file in this folder),
+and Claude cuts it into the film.
+
+1. Every Python team has one upgrade it keeps pushing to next sprint. Pydantic v1 to v2 is the classic.
+2. The official codemod does the mechanical part, then stops. On this small shop app, it leaves zero of ten tests passing.
+3. Meet Leapfrog. It starts where the codemod stops.
+4. Every file that still needs work gets its own worker, all at once, on models served by Fireworks.
+5. Nothing is kept unless the repo's own tests say it's right. A change can never win by deleting or weakening a test.
+6. On our fixture, two rounds later, ten of ten pass, and only then is a patch written.
+7. On five real open-source repos, Leapfrog passed ninety-five point five percent of tests, against twenty-two point four percent for the codemod alone, in six and a half minutes, for fifty-eight cents.
+8. And a hard spend cap holds even with every worker in flight.
+9. (Required by the rules, say it in your own words, and keep it true:)
+   "My favorite feature about Fireworks Nexus is ..."
+10. Leapfrog. The upgrade that finishes while you watch.
+
+ALSO NEEDED (only you can do it), save into this folder:
+- nexus-usage.png   : Nexus -> Analytics -> Usage (total tokens + model names). Black out anything private.
+- nexus-savings.png : Nexus -> Savings (estimated savings and spend). Black out anything private.
+- one line on how Nexus helped you build it (type it in nexus-note.txt).
+Deadline: Mon 21 Dec, 10:29 IST.
