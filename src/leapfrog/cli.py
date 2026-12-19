@@ -153,7 +153,8 @@ def _print_summary(cards: list[Scorecard], args: argparse.Namespace) -> None:
     print(report.table(cards))
     print()
     print(report.headline(cards))
-    print(report.cost_line(cards, args.price_model or args.model))
+    billed = args.provider != "fake" and args.price_model is None
+    print(report.cost_line(cards, args.price_model or args.model, billed=billed))
     if args.provider == "fake":
         print("(fake provider: tokens are estimated from characters; no API was called and nothing was spent)")
 

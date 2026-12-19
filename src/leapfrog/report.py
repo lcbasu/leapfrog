@@ -42,16 +42,17 @@ def table(cards: list[Scorecard]) -> str:
     return "\n".join(rows)
 
 
-def cost_line(cards: list[Scorecard], price_model: str) -> str:
+def cost_line(cards: list[Scorecard], price_model: str, *, billed: bool = False) -> str:
+    """A billed run reports what it spent; a fake run prices its estimated tokens at `price_model`."""
     usage = Usage(
         calls=sum(card.calls for card in cards),
         input_tokens=sum(card.input_tokens for card in cards),
         output_tokens=sum(card.output_tokens for card in cards),
     )
-    return (
-        f"{usage.calls} model calls, {usage.input_tokens:,} input + {usage.output_tokens:,} output tokens; "
-        f"at {price_model} prices that is ${estimate_usd(usage, price_model):.4f}."
-    )
+    tokens = f"{usage.calls} model calls, {usage.input_tokens:,} input + {usage.output_tokens:,} output tokens"
+    if billed:
+        return f"{tokens}; spent ${sum(card.usd for card in cards):.4f}."
+    return f"{tokens}; at {price_model} prices that is ${estimate_usd(usage, price_model):.4f}."
 
 
 def write_json(cards: list[Scorecard], path: Path) -> None:

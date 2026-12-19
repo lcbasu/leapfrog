@@ -303,6 +303,8 @@ class Upgrade:
                 return None
             finally:
                 self._emit_usage()
+        if completion.model != model:  # a router (Nexus Auto) picked the model; show which one answered
+            self._emit("route", path=task.path, requested=model, model=completion.model)
         if completion.truncated:
             self._reject(task.path, task.attempt, "answer was cut off at the output limit")
             return None

@@ -37,7 +37,7 @@ class Tile(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Event:
-    kind: str  # phase | plan | tile | score | usage | done | error
+    kind: str  # phase | plan | tile | route | score | usage | done | error
     at: float  # seconds since the run started
     data: dict[str, Any] = field(default_factory=dict)
 
