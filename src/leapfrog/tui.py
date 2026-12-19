@@ -19,6 +19,7 @@ class TerminalView:
         self._tiles: dict[str, str] = {}
         self._usd = 0.0
         self._calls = 0
+        self._routed: set[str] = set()
 
     def __call__(self, event: Event) -> None:
         handler = getattr(self, f"_on_{event.kind}", None)
@@ -58,6 +59,12 @@ class TerminalView:
             self._line(event.at, f"{MARKS[state]} {path}{retry}{': ' + reason if reason else ''}")
         else:
             self._status(event.at)
+
+    def _on_route(self, event: Event) -> None:
+        model = str(event.data.get("model"))
+        if model not in self._routed:  # once per model, not once per call
+            self._routed.add(model)
+            self._line(event.at, f"{event.data.get('requested')} routed to {model}")
 
     def _on_score(self, event: Event) -> None:
         passed, total = int(event.data["passed"]), int(event.data["total"])

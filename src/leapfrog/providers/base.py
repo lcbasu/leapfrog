@@ -41,6 +41,7 @@ class Completion:
     input_tokens: int
     output_tokens: int
     truncated: bool = False
+    cost_usd: float | None = None  # the provider's own billed cost for the call, when it reports one
 
 
 class Provider(Protocol):

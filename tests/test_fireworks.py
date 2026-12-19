@@ -212,3 +212,14 @@ def test_invalid_settings_are_rejected(kwargs, message):
 
 def test_payload_is_deterministic():
     assert build_payload(REQUEST) == build_payload(REQUEST)
+
+
+def test_reported_cost_is_read_when_present():
+    body = {
+        "model": "deepseek-v4p1-flash-1214-ultrafast",
+        "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 32, "completion_tokens": 8, "cost": 2.4e-05},
+    }
+    assert parse_completion(body, "auto").cost_usd == pytest.approx(2.4e-05)
+    body["usage"]["cost"] = "n/a"
+    assert parse_completion(body, "auto").cost_usd is None

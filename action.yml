@@ -1,0 +1,83 @@
+name: Leapfrog Pydantic v2 upgrade
+description: Upgrade this repo from Pydantic v1 to v2, verified by its own tests, and open a draft pull request with a scorecard.
+author: lcbasu
+branding:
+  icon: git-pull-request
+  color: orange
+
+inputs:
+  fireworks-api-key:
+    description: Fireworks API key (store it as a repository secret). Not needed with provider "fake".
+    required: false
+    default: ""
+  provider:
+    description: '"fireworks" for real models, or "fake" for an offline, $0 dry run of the whole flow.'
+    required: false
+    default: fireworks
+  model:
+    description: First-attempt model. "auto" is Fireworks Nexus Auto (open and closed models).
+    required: false
+    default: auto
+  max-usd:
+    description: Hard spend cap for the run, in USD. No call that could cross it is sent.
+    required: false
+    default: "2"
+  path:
+    description: Repo directory to upgrade, relative to the workspace.
+    required: false
+    default: "."
+  spec:
+    description: Optional TOML spec (install args, pytest args, deselected tests), relative to the workspace.
+    required: false
+    default: ""
+  base:
+    description: Base branch for the pull request (default the repo's default branch).
+    required: false
+    default: ""
+  github-token:
+    description: Token used to push the branch and open the pull request.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  pull-request-url:
+    description: The draft pull request, when the suite went fully green.
+    value: ${{ steps.run.outputs.pull-request-url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+    - name: Install Leapfrog
+      shell: bash
+      run: uv sync --locked --no-dev --project "$GITHUB_ACTION_PATH"
+    - name: Run Leapfrog and open a draft pull request
+      id: run
+      shell: bash
+      env:
+        FIREWORKS_API_KEY: ${{ inputs.fireworks-api-key }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        LF_PROVIDER: ${{ inputs.provider }}
+        LF_MODEL: ${{ inputs.model }}
+        LF_MAX_USD: ${{ inputs.max-usd }}
+        LF_PATH: ${{ inputs.path }}
+        LF_SPEC: ${{ inputs.spec }}
+        LF_BASE: ${{ inputs.base }}
+      run: |
+        set -o pipefail
+        args=(run "$GITHUB_WORKSPACE/$LF_PATH" --provider "$LF_PROVIDER" --open-pr --state-dir "$RUNNER_TEMP/leapfrog")
+        if [ "$LF_PROVIDER" != "fake" ]; then
+          args+=(--model "$LF_MODEL" --escalate-model "$LF_MODEL" --max-usd "$LF_MAX_USD")
+          if [ "$LF_MODEL" = "auto" ]; then args+=(--allow-router); fi
+        fi
+        if [ -n "$LF_SPEC" ]; then args+=(--spec "$GITHUB_WORKSPACE/$LF_SPEC"); fi
+        if [ -n "$LF_BASE" ]; then args+=(--base "$LF_BASE"); fi
+        uv run --no-sync --project "$GITHUB_ACTION_PATH" leapfrog "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/leapfrog.log"
+        url=$(sed -n 's/^.*[Pp]ull request[^:]*: \(https:[^ ]*\)$/\1/p' "$RUNNER_TEMP/leapfrog.log" | tail -1)
+        echo "pull-request-url=$url" >> "$GITHUB_OUTPUT"
+        {
+          echo "### Leapfrog"
+          echo '```'
+          tail -n 20 "$RUNNER_TEMP/leapfrog.log"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"

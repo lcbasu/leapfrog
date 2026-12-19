@@ -1,22 +1,98 @@
-Leapfrog: what to record in YOUR OWN voice (rules: AI voiceover = ineligible)
-Phone voice memo is fine. Read at a normal pace, about 90 seconds. Save it as
-~/Developer/leapfrog/submission/voice.m4a (or any audio file in this folder),
-and Claude cuts it into the film.
+LEAPFROG · DEMO SCRIPT · record in YOUR OWN voice (AI voiceover = ineligible)
+Target 3:45. Recording stops at 5:00. About 520 spoken words at a normal pace.
+Screen-record with your voice (QuickTime > New Screen Recording, mic on), or record
+voice and screen together in one take. One take is judged; do two and keep the better.
 
-1. Every Python team has one upgrade it keeps pushing to next sprint. Pydantic v1 to v2 is the classic.
-2. The official codemod does the mechanical part, then stops. On this small shop app, it leaves zero of ten tests passing.
-3. Meet Leapfrog. It starts where the codemod stops.
-4. Every file that still needs work gets its own worker, all at once, on models served by Fireworks.
-5. Nothing is kept unless the repo's own tests say it's right. A change can never win by deleting or weakening a test.
-6. On our fixture, two rounds later, ten of ten pass, and only then is a patch written.
-7. On five real open-source repos, Leapfrog passed ninety-five point five percent of tests, against twenty-two point four percent for the codemod alone, in six and a half minutes, for fifty-eight cents.
-8. And a hard spend cap holds even with every worker in flight.
-9. (Required by the rules, say it in your own words, and keep it true:)
-   "My favorite feature about Fireworks Nexus is ..."
-10. Leapfrog. The upgrade that finishes while you watch.
+=====================================================================================
+BEFORE YOU HIT RECORD: what to have open (shot list)
+=====================================================================================
+ A. Browser tab 1: http://127.0.0.1:8765 , the live grid replaying a real run:
+      cd ~/Developer/leapfrog
+      uv run leapfrog serve --replay results/20261216T101409Z/geojson-pydantic/events.jsonl
+    (start it 5 s before recording so tiles are racing when you begin; reload restarts it)
+ B. Browser tab 2: docs/submission.html opened at #results (the per-repo table + "Read it straight")
+ C. Terminal 1, font 18 pt+, in ~/Developer/leapfrog, with this typed but NOT run:
+      uv run leapfrog run tests/fixtures/tinyshop
+    (fake model, $0, finishes in ~20 s)
+ D. Terminal 2: the --open-pr demo, ready to run (creates a throwaway repo, real Nexus Auto,
+    about 1 cent, prints a draft PR link):
+      scripts/demo-open-pr.sh
+    Run it ONCE before recording so you know it works, then record a second run live.
+ E. Browser tab 3: the draft PR it opened, scrolled to the scorecard comment.
+ F. Browser tab 4: Fireworks Nexus > Analytics > Usage (build-week dates), then Savings.
+ G. Terminal 3 (only if you connected Claude Code to Nexus tonight): the `nexus claude`
+    session where you did Leapfrog work. If you did not, skip beat 6's agent line.
+ Close Slack, mail, notifications (Do Not Disturb). Hide the bookmarks bar. No API keys on screen.
 
-ALSO NEEDED (only you can do it), save into this folder:
-- nexus-usage.png   : Nexus -> Analytics -> Usage (total tokens + model names). Black out anything private.
-- nexus-savings.png : Nexus -> Savings (estimated savings and spend). Black out anything private.
-- one line on how Nexus helped you build it (type it in nexus-note.txt).
-Deadline: Mon 21 Dec, 10:29 IST.
+=====================================================================================
+THE SCRIPT  ([SCREEN] = what is on screen; read the quoted lines)
+=====================================================================================
+
+0:00 to 0:15 · HOOK
+[SCREEN] Tab A: the grid, tiles racing green. At ~0:08 switch to tab B, the All-5 row.
+  "This is Leapfrog upgrading a real open-source repo from Pydantic v1 to v2, every
+   file at once on Fireworks. Across five real repos, 95.5% of the tests pass after
+   Leapfrog. The official codemod alone: 22.4%."
+
+0:15 to 0:45 · THE PROBLEM
+[SCREEN] Tab B, scroll to "Today → with Leapfrog".
+  "Every Python team has one upgrade it keeps pushing to next sprint. Pydantic v1 to
+   v2 is the classic. Pydantic ships a codemod, bump-pydantic. It does the mechanical
+   part, then stops. On four of our five repos it leaves zero tests passing. What is
+   left is a red test suite and days of hand work nobody wants to own."
+
+0:45 to 1:25 · LIVE RUN, REAL INPUT
+[SCREEN] Terminal C. Press Enter. Talk while it runs.
+  "Here it is on a small shop app. First it builds two clean environments, one per
+   Pydantic version, and records which tests pass on v1. That is the bar. Then the
+   codemod runs: zero of ten. Now every file that still needs work gets its own
+   worker, in parallel. A change only counts if the repo's own tests say so, on a
+   private copy, and it can never win by deleting or weakening a test.
+   Two rounds, ten of ten, and only now is a patch written."
+
+1:25 to 2:15 · THE DRAFT PULL REQUEST (market readiness)
+[SCREEN] Terminal D: run scripts/demo-open-pr.sh. Then tab E: the draft PR, the scorecard.
+  "A patch on my laptop is not where teams work, so Leapfrog opens a draft pull
+   request. One flag, dash dash open PR, or a GitHub Action with one secret. This run
+   uses Nexus Auto, and the log shows which model it picked for each call.
+   Here is the draft PR. The scorecard comment says it plainly: ten of ten tests before,
+   zero after the codemod, ten of ten after Leapfrog, three files changed, what it
+   cost, and how long it took. If the suite is not fully green, no PR is opened. Ever."
+
+2:15 to 2:55 · HONEST RESULTS
+[SCREEN] Tab B: the per-repo results table, then the "Read it straight" table.
+  "On five public repos pinned to their last v1 commit: three went fully green and
+   got a patch. Two did not, so Leapfrog proposed nothing for them; it got pydantic-cli
+   to 27 of 33 and openapi-schema-pydantic to 15 of 20. The biggest repo,
+   geojson-pydantic, is 127 of the 246 tests. Take it out and it is still 91% against
+   46%. The whole benchmark ran in six and a half minutes of swarm time, for 58 cents,
+   under a hard spend cap that holds even with every worker in flight."
+
+2:55 to 3:35 · HOW I USED NEXUS  (say only what is true for you)
+[SCREEN] Tab F: Nexus Analytics > Usage with build-week dates, then Savings.
+         If you did G: show the `nexus claude` terminal for 5 seconds first.
+  "I built Leapfrog this week on Fireworks. Its benchmark run and its Nexus Auto runs
+   go through my Nexus account; here is the usage for build week."
+  (only if you did G:) "I also connected Claude Code to Nexus with nexus claude, and
+   used it to [the real task you did, e.g. fix a pydantic-cli failure]."
+  REQUIRED LINE, word for word to start, then your own true example:
+  "My favorite feature about Fireworks Nexus is… Nexus Auto. I send model auto, it
+   picks a model per call, and it tells me what each call really cost. When I tested
+   it, it answered from an Ultra-fast DeepSeek V4.1 Flash, and Leapfrog uses that
+   billed cost for its spend cap, so a routed run is priced exactly."
+
+3:35 to 3:50 · CLOSE
+[SCREEN] Tab E (the draft PR) or tab A (grid all green).
+  "Leapfrog. The upgrade that finishes while you watch, and lands as a pull request
+   your tests already checked. It's open source at github.com/lcbasu/leapfrog."
+
+=====================================================================================
+AFTER RECORDING (only you can do these; save into this folder)
+=====================================================================================
+- nexus-usage.png   : Nexus > Analytics > Usage, build-week dates, total tokens, model names.
+- nexus-savings.png : Nexus > Savings, last 7 days of estimated savings and spend.
+  Keep the Nexus Account ID visible. Hide API keys, email addresses, billing details.
+- Form: Nexus Account ID, how you used Nexus (text in nexus-note.txt), the two screenshots,
+  LinkedIn / X / Discord, description (description-180.txt), video link, repo link.
+- Deadline: Sun 20 Dec 20:59 PST = Mon 21 Dec 04:59 UTC = Mon 21 Dec 10:29 IST.
+  Build week (for Nexus usage to count) ends at the same moment.

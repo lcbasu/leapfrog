@@ -61,3 +61,16 @@ def test_live_terminal_redraws_a_status_line():
     view(Event("usage", 0.3, {"calls": 1, "usd": 0.5}))
     view.close()
     assert "1 working · 1 calls · $0.5000" in out.getvalue()
+
+
+def test_terminal_view_names_each_router_pick_once():
+    import io
+
+    from leapfrog.events import Event
+    from leapfrog.tui import TerminalView
+
+    out = io.StringIO()
+    view = TerminalView(out)
+    for path in ("a.py", "b.py"):
+        view(Event(kind="route", at=1.0, data={"path": path, "requested": "auto", "model": "m-ultrafast"}))
+    assert out.getvalue().count("auto routed to m-ultrafast") == 1

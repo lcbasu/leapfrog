@@ -9,10 +9,10 @@ hand work that nobody wants to own.
 
 Leapfrog starts where the codemod stops. It runs the official `bump-pydantic`
 codemod first, then sends every file that still needs work to a swarm of workers
-on fast open-weight models, all at once. No change is kept unless the repo's own
+on fast Fireworks models, all at once. No change is kept unless the repo's own
 tests say it is right, and no patch is written until every test passes. The run
-ends with one number: how much of your test suite passes after Leapfrog, against
-the codemod alone.
+ends with one number, how much of your test suite passes after Leapfrog against
+the codemod alone, and with `--open-pr` a draft pull request your team can review.
 
 ```text
 $ leapfrog run tests/fixtures/tinyshop
@@ -28,8 +28,8 @@ $ leapfrog run tests/fixtures/tinyshop
 Leapfrog 100.0% vs codemod alone 0.0% of 10 tests passing across 1 repo
 ```
 
-That run used the built-in fake model on the bundled fixture. Numbers on real
-repos with real models are published here only once they are measured.
+That run used the built-in fake model on the bundled fixture. Real results on five
+public repos are under [The benchmark](#the-benchmark), reported repo by repo.
 
 ## How it works
 
@@ -68,7 +68,47 @@ uv run leapfrog bench                                 # the five benchmark repos
 It still counts tokens and prices them at `--price-model` (default: `--model`), so
 a real run can be costed before it happens.
 
-### Open-weight models only
+### Open a draft pull request
+
+```sh
+uv run leapfrog run . --provider fireworks --max-usd 2 --open-pr
+uv run leapfrog run https://github.com/<you>/<repo> --provider fireworks --max-usd 2 --open-pr
+```
+
+When the suite goes fully green, Leapfrog commits the patch on a new branch
+(`leapfrog/pydantic-v2-<time>`) on top of the exact commit it ran on, opens a
+**draft** pull request, and comments a scorecard: tests passing before (v1), after
+the codemod alone and after Leapfrog, files changed, model calls, tokens, cost and
+time. A red run opens nothing; you get the scorecard and the failing tests locally.
+
+It uses the GitHub API through `gh` with your existing `gh auth login` (no git
+credentials needed), and checks the repo and your access before the first paid
+model call. `--repo owner/name` and `--base <branch>` override the defaults. A
+local checkout must have its Python files committed, since the PR is built on `HEAD`.
+
+### GitHub Action
+
+```yaml
+# .github/workflows/leapfrog-upgrade.yml (full file: examples/leapfrog-upgrade.yml)
+on: workflow_dispatch
+permissions: { contents: write, pull-requests: write }
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lcbasu/leapfrog@main
+        with:
+          fireworks-api-key: ${{ secrets.FIREWORKS_API_KEY }}
+          max-usd: "2"
+```
+
+The action ([`action.yml`](action.yml)) runs the same `--open-pr` flow with the
+workflow's `GITHUB_TOKEN`. Turn on *Settings > Actions > General > Allow GitHub
+Actions to create and approve pull requests*. `provider: fake` dry-runs the whole
+flow for $0. It defaults to `model: auto` (Fireworks Nexus Auto).
+
+### Models
 
 The default model is GLM-5.3 (`accounts/fireworks/models/glm-5p3`, weights at
 `zai-org/GLM-5.3`), for first attempts and retries. Every run checks `--model` and
@@ -76,6 +116,8 @@ The default model is GLM-5.3 (`accounts/fireworks/models/glm-5p3`, weights at
 names its Hugging Face repo, [`pricing.py`](src/leapfrog/pricing.py)) and stops
 before any work if one is not on it. `--model auto` (Fireworks Nexus Auto) may route
 to models that are not open-weight, so it needs `--allow-router` and prints a warning.
+With it, each line of the log names the model Auto picked, and spend is taken from
+Fireworks' own per-call cost (`usage.cost`), so routed calls are priced exactly.
 
 ### With Fireworks
 
@@ -120,6 +162,27 @@ Pydantic v1 commit. Each suite is green on v1; none is green on v2 after
 | geojson-pydantic | Validators and custom types |
 | pydantic-cli | The hard one: `ModelField` internals in 17 files |
 | openapi-schema-pydantic | Scale: 54 model files |
+
+### Results (16 Dec 2026, GLM-5.3 on Fireworks, [`results/20261216T101409Z`](results/20261216T101409Z/bench.json))
+
+| Repo | Tests | Codemod alone | Leapfrog | Patch | Swarm s | USD |
+|---|---:|---:|---:|---|---:|---:|
+| pydantic-sqlalchemy | 4 | 0 | **4 (100%)** | written | 22.1 | 0.022 |
+| fastapi-utils | 62 | 55 | **62 (100%)** | written | 24.3 | 0.027 |
+| geojson-pydantic | 127 | 0 | **127 (100%)** | written | 66.0 | 0.081 |
+| pydantic-cli | 33 | 0 | 27 (81.8%) | withheld, 6 failing | 140.5 | 0.248 |
+| openapi-schema-pydantic | 20 | 0 | 15 (75.0%) | withheld, 5 failing | 134.8 | 0.199 |
+| **All 5** | **246** | **55 (22.4%)** | **235 (95.5%)** | 3 of 5 | 387.6 | 0.577 |
+
+Read it straight:
+
+- **3 of 5 repos went fully green** and got a patch; 2 did not, so Leapfrog proposed nothing for them (11 tests still fail).
+- **geojson-pydantic is 127 of the 246 tests** (52%). Without it: 108 of 119 (90.8%) vs 55 of 119 (46.2%) for the codemod.
+- **All 55 codemod passes are fastapi-utils.** On the other four repos the codemod alone passes 0 tests.
+- Per-repo average, each repo weighted equally: 91.4% vs 17.7%.
+- **Time:** 6.5 min is the five swarms added up (repos run one after another); 7.8 min end to end with setup, v1 baseline and codemod.
+- **Cost:** $0.58 is 82 calls' tokens (149,941 in, 83,382 out) at GLM-5.3 list prices.
+- This run used GLM-5.3 directly, not Nexus Auto. A Nexus Auto check on the fixture (19 Dec): 10 of 10, 3 calls, $0.005 billed, draft PR opened.
 
 ## Safety
 

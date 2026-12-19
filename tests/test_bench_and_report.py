@@ -109,3 +109,8 @@ def test_bench_shares_one_budget_and_skips_broken_repos(monkeypatch):
 def test_bench_stops_on_fatal_errors_and_the_cap(monkeypatch, outcomes):
     _, calls = _run_bench(monkeypatch, outcomes)
     assert [name for name, _ in calls] == ["a"]
+
+
+def test_billed_cost_line_reports_actual_spend():
+    line = report.cost_line([CARD], "auto", billed=True)
+    assert line.endswith(f"spent ${CARD.usd:.4f}.")

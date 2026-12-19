@@ -38,8 +38,18 @@ class Meter:
             raise
         input_tokens = completion.input_tokens or worst_input  # no usage reported: assume the worst
         output_tokens = completion.output_tokens or request.max_output_tokens
-        actual = settle_price(request.model, completion.model).usd(input_tokens, output_tokens) if self._billed else 0.0
+        actual = self._actual_usd(request, completion, input_tokens, output_tokens)
         self._budget.settle(reservation, actual)
         with self._lock:
             self.usage.add(input_tokens, output_tokens, actual)
         return completion
+
+    def _actual_usd(
+        self, request: CompletionRequest, completion: Completion, input_tokens: int, output_tokens: int
+    ) -> float:
+        """The provider's reported cost when it gives one, else tokens at the answering model's list price."""
+        if not self._billed:
+            return 0.0
+        if completion.cost_usd is not None:
+            return completion.cost_usd
+        return settle_price(request.model, completion.model).usd(input_tokens, output_tokens)
