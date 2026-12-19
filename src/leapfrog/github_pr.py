@@ -139,7 +139,10 @@ async def preflight(api: Api, slug: str) -> str:
     """Before any model call: the repo exists, this token can write to it. Returns the default branch."""
     repo = await api("GET", f"repos/{slug}", None)
     permissions = repo.get("permissions") if isinstance(repo, dict) else None
-    if isinstance(permissions, dict) and not permissions.get("push", False):
+    # GITHUB_TOKEN reports push: false here even with `contents: write`; the workflow's own
+    # `permissions:` block is the check there, and a missing grant fails with GitHub's message.
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    if not in_actions and isinstance(permissions, dict) and not permissions.get("push", False):
         raise GitHubError(f"This GitHub login cannot push to {slug}, so it cannot open a pull request there.")
     return str(repo["default_branch"])
 

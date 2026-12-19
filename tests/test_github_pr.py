@@ -189,7 +189,8 @@ def test_an_unpushed_base_commit_says_push_first(tmp_path: Path):
         )
 
 
-def test_preflight_returns_the_default_branch_and_needs_push():
+def test_preflight_returns_the_default_branch_and_needs_push(monkeypatch):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     assert run(preflight(FakeGitHub(), "o/r")) == "main"
     with pytest.raises(GitHubError, match="cannot push"):
         run(preflight(FakeGitHub(push=False), "o/r"))
@@ -252,3 +253,8 @@ def test_open_pr_on_a_dirty_checkout_stops_before_any_model_call(tmp_path: Path,
     assert code == cli.EXIT_ERROR
     assert "commit or stash" in capsys.readouterr().err
     assert not (tmp_path / "state").exists()
+
+
+def test_preflight_trusts_the_workflow_permissions_in_actions(monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert run(preflight(FakeGitHub(push=False), "o/r")) == "main"
