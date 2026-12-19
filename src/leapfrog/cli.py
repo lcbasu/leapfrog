@@ -6,9 +6,10 @@ import argparse
 import asyncio
 import sys
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
-from leapfrog import report, workspace
+from leapfrog import github_pr, report, workspace
 from leapfrog.bench import DEFAULT_MANIFEST, run_bench
 from leapfrog.engine import DEFAULT_MAX_ATTEMPTS, DEFAULT_MAX_ROUNDS, DEFAULT_WORKERS, Options, Scorecard
 from leapfrog.errors import ConfigError, LeapfrogError
@@ -77,6 +78,13 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("source")
     run.add_argument("--ref", default=None, help="commit or tag to pin a GitHub repo to")
     run.add_argument("--spec", type=Path, default=None, help="TOML with one [[repo]] table: install, pytest_args, ...")
+    run.add_argument(
+        "--open-pr",
+        action="store_true",
+        help="when the suite is green, open a draft pull request with the patch and a scorecard comment (uses gh)",
+    )
+    run.add_argument("--repo", default=None, help="owner/name for --open-pr (default: from the URL, Actions or origin)")
+    run.add_argument("--base", default=None, help="base branch for --open-pr (default: the repo's default branch)")
     _add_run_options(run)
 
     bench = sub.add_parser("bench", help="run the benchmark repos and print the one number")
@@ -150,9 +158,60 @@ def _print_summary(cards: list[Scorecard], args: argparse.Namespace) -> None:
         print("(fake provider: tokens are estimated from characters; no API was called and nothing was spent)")
 
 
+@dataclass(frozen=True, slots=True)
+class _PrTarget:
+    slug: str
+    base_branch: str
+    local_root: Path | None  # the user's checkout, when the source is a local directory
+
+
+async def _pr_target(args: argparse.Namespace) -> _PrTarget:
+    """Everything --open-pr needs is checked before a single model call is paid for."""
+    local_root: Path | None = None
+    remote: str | None = None
+    if not workspace.is_github_url(args.source):
+        local_root = Path(args.source).expanduser().resolve()
+        if await github_pr.git_output(["rev-parse", "HEAD"], local_root) is None:
+            raise ConfigError(f"--open-pr needs {args.source} to be a git checkout with at least one commit.")
+        dirty = await github_pr.git_output(["status", "--porcelain", "--untracked-files=no", "--", "*.py"], local_root)
+        if dirty:
+            raise ConfigError(
+                "--open-pr needs committed Python files: the pull request is built on HEAD, so commit or stash first."
+            )
+        remote = await github_pr.git_output(["remote", "get-url", "origin"], local_root)
+    slug = github_pr.repo_slug(args.source, args.repo, local_root, remote)
+    default_branch = await github_pr.preflight(github_pr.gh_api, slug)
+    return _PrTarget(slug=slug, base_branch=args.base or default_branch, local_root=local_root)
+
+
+async def _open_pr(args: argparse.Namespace, target: _PrTarget, card: Scorecard, options: Options) -> None:
+    root = target.local_root or (options.clones_dir / _clone_dir_name(args.source))
+    base_sha = await github_pr.git_output(["rev-parse", "HEAD"], root)
+    if base_sha is None:
+        raise ConfigError(f"Cannot read the commit Leapfrog ran on in {root}.")
+    opened = await github_pr.open_pull_request(
+        github_pr.gh_api,
+        card=card,
+        slug=target.slug,
+        base_sha=base_sha,
+        base_branch=target.base_branch,
+        upgraded_root=options.workdir / "current",
+        provider=args.provider,
+    )
+    kind = "Draft pull request" if opened.draft else "Pull request (drafts not allowed on this repo)"
+    print(f"{kind}: {opened.url}")
+    print(f"Scorecard: {opened.comment_url}")
+
+
+def _clone_dir_name(source: str) -> str:
+    owner, name = github_pr.repo_slug(source, None, None, None).split("/")
+    return f"{owner}__{name}"
+
+
 async def _run(args: argparse.Namespace) -> int:
     spec = spec_for(args)
     options = options_for(args, spec.name)
+    target = await _pr_target(args) if args.open_pr else None
     view = TerminalView()
     try:
         card = await run_one(spec, options, provider_config(args), Budget(args.max_usd), view)
@@ -161,6 +220,11 @@ async def _run(args: argparse.Namespace) -> int:
     report.write_json([card], options.out_dir / "scorecard.json")
     _print_summary([card], args)
     print(f"Patch: {card.patch}" if card.patch else "No patch: the suite is not fully green, so nothing is proposed.")
+    if target is not None:
+        if card.green:
+            await _open_pr(args, target, card, options)
+        else:
+            print("No pull request: Leapfrog only proposes a change when every test passes.")
     return 0 if card.green else EXIT_NOT_GREEN
 
 

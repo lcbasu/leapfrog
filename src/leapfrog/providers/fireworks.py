@@ -179,4 +179,13 @@ def parse_completion(body: dict[str, Any], requested_model: str) -> Completion:
         input_tokens=int(usage.get("prompt_tokens") or 0),
         output_tokens=int(usage.get("completion_tokens") or 0),
         truncated=choice.get("finish_reason") == FINISH_TRUNCATED,
+        cost_usd=_reported_cost(usage),
     )
+
+
+def _reported_cost(usage: dict[str, Any]) -> float | None:
+    """Fireworks reports the billed cost per call (usage.cost); Nexus Auto picks need it to be priced exactly."""
+    cost = usage.get("cost")
+    if isinstance(cost, bool) or not isinstance(cost, int | float) or cost < 0:
+        return None
+    return float(cost)

@@ -69,3 +69,12 @@ def test_a_call_whose_worst_case_crosses_the_cap_is_never_sent():
     with pytest.raises(BudgetExceededError):
         asyncio.run(meter.complete(request()))
     assert meter.usage.calls == 0
+
+
+def test_a_reported_cost_wins_over_list_prices():
+    # Nexus Auto answers from models with no list price here (e.g. an ultra-fast variant); Fireworks bills usage.cost.
+    completion = Completion("x", "deepseek-v4p1-flash-1214-ultrafast", 32, 8, cost_usd=0.000024)
+    meter = Meter(Stub(completion), Budget(1.0), billed=True)
+    asyncio.run(meter.complete(request()))
+    assert meter.usage.usd == pytest.approx(0.000024)
+    assert meter.budget.spent == pytest.approx(0.000024)

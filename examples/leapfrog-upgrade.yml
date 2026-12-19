@@ -1,0 +1,30 @@
+# Copy to .github/workflows/leapfrog-upgrade.yml in a repo still on Pydantic v1.
+# Needs: a FIREWORKS_API_KEY repository secret, and Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests" turned on.
+# Pull requests opened with GITHUB_TOKEN do not trigger other workflows; push an empty
+# commit to the branch (or use a GitHub App token) to run CI on it.
+name: leapfrog-upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      max-usd:
+        description: Hard spend cap in USD
+        default: "2"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lcbasu/leapfrog@main
+        with:
+          fireworks-api-key: ${{ secrets.FIREWORKS_API_KEY }}
+          max-usd: ${{ inputs.max-usd }}
