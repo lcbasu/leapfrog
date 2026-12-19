@@ -155,6 +155,7 @@ def scorecard_markdown(card: Scorecard, files: list[str], provider: str) -> str:
         "$0 (offline fake model; tokens estimated)" if provider == "fake" else f"${card.usd:.4f} (hard cap enforced)"
     )
     file_list = "\n".join(f"- `{path}`" for path in files)
+    auto = " (Fireworks Nexus Auto: a model picked per call)" if card.model == "auto" else ""
     return (
         "### Leapfrog scorecard\n\n"
         "| Stage | Tests passing |\n|---|---|\n"
@@ -165,7 +166,7 @@ def scorecard_markdown(card: Scorecard, files: list[str], provider: str) -> str:
         f"**Files changed:** {len(files)} (the swarm kept {card.files_accepted} of {card.files_sent} files it "
         f"worked on{retries}; the codemod touched {card.files_codemod_changed})\n\n"
         f"**Cost:** {spend} · {card.calls} model calls · {card.input_tokens:,} input + "
-        f"{card.output_tokens:,} output tokens · model `{card.model}`\n\n"
+        f"{card.output_tokens:,} output tokens · model `{card.model}`{auto}\n\n"
         f"**Time:** {card.total_seconds:.1f} s end to end (codemod {card.codemod_seconds:.1f} s, "
         f"swarm {card.swarm_seconds:.1f} s, {card.rounds} round{'s' if card.rounds != 1 else ''})\n\n"
         "**How it was checked:** every test that passed on Pydantic v1 passes on v2 in a fresh virtualenv. "

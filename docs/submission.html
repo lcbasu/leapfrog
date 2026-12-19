@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>Leapfrog · Fireworks Buildathon submission</title>
-<meta name="description" content="Leapfrog submission for the Fireworks Ultra-fast Buildathon: what it does, how open-weight-only is enforced, method, results.">
+<meta name="description" content="Leapfrog submission for the Fireworks Ultra-fast Buildathon (Startup track): what it does, models, method, measured results, draft pull requests.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Inter:wght@400;500;600&display=swap">
@@ -435,13 +435,13 @@ table.trk th{font-size:12px;white-space:normal;vertical-align:bottom}table.trk t
 <div class="wrap">
 
 <header>
-  <div class="kicker">Leapfrog · version 1 · 14 December 2026</div>
+  <div class="kicker">Leapfrog · version 2 · 19 December 2026 · Startup track</div>
   <h1>Fireworks Ultra-fast Buildathon <mark>submission</mark></h1>
-  <p class="lede">Leapfrog finishes a Pydantic v1 → v2 upgrade with a swarm of open-weight models on Fireworks, and keeps nothing the repo's own tests reject.</p>
+  <p class="lede">Leapfrog finishes a Pydantic v1 → v2 upgrade with a swarm of Fireworks models, keeps nothing the repo's own tests reject, and opens a draft pull request with a scorecard.</p>
   <nav class="toc2">
     <a href="#method">Today → with Leapfrog</a>
     <a href="#build">How it's built</a>
-    <a href="#open">Open-weight only</a>
+    <a href="#open">Models</a>
     <a href="#bench">Benchmark method</a>
     <a href="#results">Results</a>
     <a href="#form">Form answers</a>
@@ -517,6 +517,8 @@ flowchart TB
   T --> EN
   EN --> P["patch only when green&lt;br/&gt;+ scorecard.json"]:::built
   EN --> V["terminal + live grid&lt;br/&gt;tui.py · web/"]:::built
+  P --> PR["draft PR + scorecard comment&lt;br/&gt;github_pr.py · action.yml"]:::change
+  PR --> GHA["GitHub API&lt;br/&gt;gh auth or GITHUB_TOKEN"]:::ext
   GH["GitHub · PyPI"]:::ext --> WS
   classDef built fill:#F3F0E8,stroke:#8A8373,color:#17140C
   classDef change fill:#FBE7C2,stroke:#B7791F,color:#17140C,stroke-width:2px
@@ -527,16 +529,17 @@ flowchart TB
 </section>
 
 <section id="open">
-  <h2>How open-weight-only is enforced</h2>
+  <h2>Models: Nexus Auto and the open-weight default</h2>
+  <p class="small">Entered in the Startup track, model category Open + closed: <code>--model auto</code> is Fireworks Nexus Auto, which picks an open or closed model per call. The default stays GLM-5.3 (open weights) so a run is reproducible; the benchmark below ran on it.<span class="src">src/leapfrog/cli.py · README.md#models · high</span></p>
   <div class="tbl"><table>
     <tr><th>Rule</th><th>Where</th><th>Confidence</th></tr>
     <tr><td>Default model is <code>accounts/fireworks/models/glm-5p3</code> for first attempts and retries</td><td><span class="src">src/leapfrog/cli.py:27</span></td><td><span class="pill p-good">high</span></td></tr>
     <tr><td>Every run checks <code>--model</code> and <code>--escalate-model</code> against a verified list before any work</td><td><span class="src">src/leapfrog/cli.py:94, 191</span></td><td><span class="pill p-good">high</span></td></tr>
     <tr><td>Each listed model names the Hugging Face repo its Fireworks page links</td><td><span class="src">src/leapfrog/pricing.py:48</span></td><td><span class="pill p-good">high</span></td></tr>
-    <tr><td><code>auto</code> (Nexus Auto) is refused; <code>--allow-router</code> runs it with a warning that the run is not open-weight-only</td><td><span class="src">src/leapfrog/pricing.py:76</span></td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td><code>auto</code> (Nexus Auto) needs <code>--allow-router</code>; the log names each model Auto picked, and spend uses Fireworks' billed <code>usage.cost</code></td><td><span class="src">src/leapfrog/pricing.py:76</span></td><td><span class="pill p-good">high</span></td></tr>
     <tr><td>Models with no public weights (qwen4-max) are refused even with <code>--allow-router</code></td><td><span class="src">tests/test_pricing.py</span></td><td><span class="pill p-good">high</span></td></tr>
   </table></div>
-  <h3>Verified models (read 14 Dec 2026)</h3>
+  <h3>Open-weight models on the default list (read 14 Dec 2026)</h3>
   <div class="tbl"><table>
     <tr><th>Fireworks id</th><th>Weights</th><th>USD / 1M in · out</th><th>Source</th></tr>
     <tr><td><b>glm-5p3</b> (default)</td><td>zai-org/GLM-5.3</td><td>1.40 · 4.40</td><td><span class="src">fireworks.ai/models/fireworks/glm-5p3</span></td></tr>
@@ -575,6 +578,18 @@ flowchart TB
     <tr><td><b>All 5</b></td><td>246</td><td>22.4%</td><td><b>95.5%</b></td><td>36/49</td><td>387.6</td><td>$0.5768</td><td colspan="2"><span class="src">Source: results/20261216T101409Z/bench.json</span></td></tr>
     <!-- REAL-RESULTS:END -->
   </table></div>
+  <h3>Read it straight</h3>
+  <div class="tbl"><table>
+    <tr><th>Claim</th><th>Number</th><th>Confidence</th></tr>
+    <tr><td>Repos fully green, patch written</td><td><b>3 of 5</b> (pydantic-sqlalchemy, fastapi-utils, geojson-pydantic); 2 withheld, 11 tests still failing</td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Weight of the biggest repo</td><td>geojson-pydantic is <b>127 of 246</b> tests (52%). Without it: 108/119 (90.8%) vs 55/119 (46.2%)</td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Where the codemod's 22.4% comes from</td><td>All 55 passes are fastapi-utils; 0 on the other 4 repos</td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Per-repo average (equal weight)</td><td>91.4% vs 17.7%</td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Time</td><td>6.5 min = 5 swarms added up (repos run one after another); 7.8 min end to end</td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Cost</td><td>$0.58 = 82 calls' tokens at GLM-5.3 list prices (not a billed figure)</td><td><span class="pill p-good">high</span></td></tr>
+    <tr><td>Nexus Auto check, fixture, 19 Dec</td><td>10/10 tests, 3 calls, $0.005 billed, 4.7 s swarm, draft PR opened</td><td><span class="pill p-good">high</span></td></tr>
+  </table></div>
+  <p class="small">Source for every row: results/20261216T101409Z/bench.json and run.log; the Nexus Auto row from the 19 Dec run log.</p>
   <p class="small">Fake row: the built-in deterministic model, no API call; its 6 calls (9,461 in + 1,024 out tokens) would cost $0.0178 at GLM-5.3 prices. Real rows: written by <code>scripts/real-run.sh</code>.<span class="src">film/capture/fake-run.txt, film/capture/scorecard.json (14 Dec 2026) · high</span></p>
 </section>
 
@@ -582,13 +597,14 @@ flowchart TB
   <h2>Form answers</h2>
   <div class="tbl"><table>
     <tr><th>Field</th><th>Answer</th></tr>
-    <tr><td>Track</td><td>Indie · open-weight models only</td></tr>
+    <tr><td>Track</td><td>Startup · Open + closed models via Fireworks Nexus Auto</td></tr>
+    <tr><td>Description (≤180)</td><td>Teams stuck on Pydantic v1: Leapfrog upgrades the repo on Fireworks, keeps only changes tests pass, opens a draft PR. 5 real repos: 3 fully green; 95.5% tests pass vs 22.4% codemod</td></tr>
     <tr><td>Tagline (≤100)</td><td>A Pydantic v2 upgrade that finishes while you watch, verified by your own tests.</td></tr>
-    <tr><td>Description</td><td>Every Python team has an upgrade stuck in "next sprint". Pydantic v1 to v2 is the classic: the official codemod does the mechanical part, then leaves a red test suite and hundreds of files of hand work. Leapfrog starts where the codemod stops. It builds two isolated environments, records which tests pass on v1, runs bump-pydantic, then sends every file that still needs work to its own worker on GLM-5.3, an open-weight model served by Fireworks, 32 calls at once. A change is kept only if it is valid Python, weakens no test, and breaks no passing test on a private copy of the repo. Kept changes merge, failures retry with the test output, and a patch is written only when the whole suite passes. A hard spend cap holds even with every worker in flight. The result is one number: tests passing after Leapfrog against the codemod alone. [REAL_PCT vs CODEMOD_PCT across 5 repos: real run pending]</td></tr>
-    <tr><td>Tech used</td><td>Fireworks serverless (GLM-5.3, open weights) · Python 3.12 · httpx · uv · bump-pydantic · pytest · a stdlib web view</td></tr>
-    <tr><td>Demo film</td><td>film/ · draft out/leapfrog-draft-1080p.mp4 (silent, synth score; voice pending)</td></tr>
+    <tr><td>Description</td><td>Every Python team has an upgrade stuck in "next sprint". Pydantic v1 to v2 is the classic: the official codemod does the mechanical part, then leaves a red test suite and hundreds of files of hand work. Leapfrog starts where the codemod stops. It builds two isolated environments, records which tests pass on v1, runs bump-pydantic, then sends every file that still needs work to its own worker on Fireworks (GLM-5.3 by default, or Nexus Auto across open and closed models), 32 calls at once. A change is kept only if it is valid Python, weakens no test, and breaks no passing test on a private copy of the repo. Kept changes merge, failures retry with the test output, and a patch is written only when the whole suite passes. A hard spend cap holds even with every worker in flight. The result is one number, tests passing after Leapfrog against the codemod alone, and a draft pull request with a scorecard, from the CLI (--open-pr) or a GitHub Action. On 5 real repos: 3 fully green; 235 of 246 tests pass (95.5%) vs 55 (22.4%) for the codemod.</td></tr>
+    <tr><td>Tech used</td><td>Fireworks Nexus Auto · Fireworks serverless (GLM-5.3) · GitHub API / Actions · Python 3.12 · httpx · uv · bump-pydantic · pytest · a stdlib web view</td></tr>
+    <tr><td>Demo video</td><td>Lokesh's own voice, about 4 min (script: submission/RECORD-THIS.txt). AI voiceover makes an entry ineligible.</td></tr>
   </table></div>
-  <p class="small">Description: 150 words without the bracketed result.</p>
+  <p class="small">Long description: about 170 words.</p>
 </section>
 
 <section id="decisions">
@@ -596,8 +612,9 @@ flowchart TB
   <div class="tbl"><table>
     <tr><th>#</th><th>Question</th><th>Options</th><th>Recommended</th></tr>
     <tr><td class="w-id">D-1</td><td>Retry model after a failed test run</td><td>GLM-5.3 again, with the test output · Kimi K3 (open, 3.4× output price)</td><td><span class="pill p-good">GLM-5.3 again</span></td></tr>
-    <tr><td class="w-id">D-2</td><td>Repo visibility for judging</td><td>Make public before the form · keep private, share access</td><td><span class="pill p-good">Check the rules on 18 Dec</span></td></tr>
-    <tr><td class="w-id">D-3</td><td>Film voice</td><td>ElevenLabs Rachelle after the real run · silent with captions</td><td><span class="pill p-good">Voice after the real run</span></td></tr>
+    <tr><td class="w-id">D-2</td><td>Repo visibility for judging</td><td>Public (rules require it)</td><td><span class="pill p-good">Public · done</span></td></tr>
+    <tr><td class="w-id">D-3</td><td>Video voice</td><td>Lokesh's own voice · AI voice (ineligible)</td><td><span class="pill p-good">Own voice</span></td></tr>
+    <tr><td class="w-id">D-4</td><td>Strengthen Nexus proof before 20 Dec 20:59 PST</td><td>Connect Claude Code to Nexus (<code>nexus claude</code>) and do real Leapfrog work in it · also rerun the bench on <code>--model auto</code> (cap $3) · neither</td><td><span class="pill p-good">Connect the agent; bench rerun optional</span></td></tr>
   </table></div>
 </section>
 
@@ -684,7 +701,7 @@ flowchart TB
 <script>
 (function () {
   // Task tracker data. Statuses: To do, In progress, Needs your decision, Blocked, Done, Moved.
-  var UPDATED = "14 December 2026, 11:30 IST";
+  var UPDATED = "19 December 2026, 13:30 IST";
   var STAGES = [
     { k: "now", label: "Before the key" },
     { k: "next", label: "After the key" },
@@ -702,14 +719,18 @@ flowchart TB
       what: "HTML scenes from the recorded fake run, synth score, narration text.", why: "Demo video for the form.", how: "film/build.sh draft.", done: "out/leapfrog-draft-1080p.mp4 renders.", ref: "film/" },
     { id: 5, s: "now", st: "Done", size: "S", t: "scripts/real-run.sh",
       what: "Runs the bench with --max-usd 10, saves results/, rewrites the real rows.", why: "One command on Tuesday.", how: "bash + scripts/render_results.py.", done: "Renderer tested; script not run.", ref: "scripts/real-run.sh" },
-    { id: 6, s: "next", st: "Blocked", size: "S", t: "Real run on Fireworks",
-      what: "scripts/real-run.sh with FIREWORKS_API_KEY.", why: "The only real numbers.", how: "export the key, run the script, read results/.", done: "Real rows filled, spend at or under $10.", ref: "Key arrives ~Tue 15 Dec" },
-    { id: 7, s: "next", st: "To do", size: "S", t: "Fill film placeholders, generate voice, render 4K",
-      what: "[REAL_PCT] etc. in film/script.json and the real scene; ./build.sh voice then 4k.", why: "Final film.", how: "Values from results/<run>/film-placeholders.txt.", done: "out/leapfrog-demo-4k.mp4.", ref: "film/build.sh" },
+    { id: 6, s: "next", st: "Done", size: "S", t: "Real run on Fireworks",
+      what: "scripts/real-run.sh with FIREWORKS_API_KEY.", why: "The only real numbers.", how: "export the key, run the script, read results/.", done: "Real rows filled, spend at or under $10.", ref: "results/20261216T101409Z" },
+    { id: 7, s: "next", st: "To do", size: "S", t: "Record the demo in Lokesh's own voice",
+      what: "About 4 min screen recording with his voice; AI voice is ineligible.", why: "Rules: human speaker required.", how: "submission/RECORD-THIS.txt beats and shot list.", done: "One take chosen, under 5 min.", ref: "submission/RECORD-THIS.txt" },
     { id: 8, s: "next", st: "To do", size: "S", t: "Submit the form",
-      what: "Form opens Fri 18 Dec; deadline Mon 21 Dec 13:29 IST.", why: "Entry.", how: "Answers from the form section.", done: "Confirmation received.", ref: "" },
-    { id: 9, s: "decide", st: "Needs your decision", size: "S", t: "D-1 to D-3",
-      what: "Retry model, repo visibility, film voice.", why: "Each changes the entry.", how: "See Decisions.", done: "Answered.", ref: "#decisions" }
+      what: "Deadline Mon 21 Dec 04:59 UTC (10:29 IST); Account ID, Usage + Savings screenshots, description, video.", why: "Entry.", how: "Answers from the form section.", done: "Confirmation received.", ref: "" },
+    { id: 10, s: "now", st: "Done", size: "M", t: "--open-pr and the GitHub Action",
+      what: "Draft PR with the patch and a scorecard comment, via gh or GITHUB_TOKEN.", why: "Market readiness: the result lands where teams review code.", how: "src/leapfrog/github_pr.py, action.yml, examples/leapfrog-upgrade.yml.", done: "Draft PRs opened end to end locally and from Actions on a throwaway repo.", ref: "src/leapfrog/github_pr.py" },
+    { id: 11, s: "next", st: "To do", size: "S", t: "Connect the coding agent to Nexus; take Usage and Savings screenshots",
+      what: "nexus login, nexus claude, real Leapfrog work in it; Analytics > Usage and Savings screenshots.", why: "Verified Nexus use is required for prize eligibility.", how: "submission/nexus-note.txt.", done: "Two screenshots with the Account ID visible.", ref: "submission/nexus-note.txt" },
+    { id: 9, s: "decide", st: "Needs your decision", size: "S", t: "D-4",
+      what: "Retry model, repo visibility, video voice decided; D-4 open.", why: "Each changes the entry.", how: "See Decisions.", done: "Answered.", ref: "#decisions" }
   ];
 
   var stageLabel = {}; STAGES.forEach(function (s) { stageLabel[s.k] = s.label; });
