@@ -13,10 +13,11 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import os
 import re
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from leapfrog import guard, migration, telemetry, workspace
@@ -24,7 +25,7 @@ from leapfrog.codemod import run_bump_pydantic
 from leapfrog.errors import BudgetExceededError, ConfigError, ProviderError, SandboxError
 from leapfrog.events import Emitter, Phase, Tile
 from leapfrog.meter import Meter
-from leapfrog.prompt import build_messages, extract_code, output_allowance
+from leapfrog.prompt import MAX_OUTPUT_TOKENS, build_messages, extract_code, output_allowance
 from leapfrog.providers.base import Completion, CompletionRequest, FileTask
 from leapfrog.sandbox import Env, build_env, run_tests
 from leapfrog.spec import RepoSpec
@@ -36,6 +37,7 @@ DEFAULT_MAX_ATTEMPTS = 3
 MAX_FILE_CHARS = 60_000  # larger files would not fit one answer; they are reported, not truncated
 MAX_FAILURE_CONTEXT_CHARS = 6_000
 REMAINING_FAILURES_SHOWN = 10
+SAME_ERROR_IDS_SHOWN = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +136,7 @@ class Upgrade:
         self._current = options.workdir / "current"
         self._attempts: dict[str, int] = {}
         self._accepted: dict[str, int] = {}  # path -> attempt that was finally kept
+        self._futile: set[str] = set()  # prompts whose answer changed nothing; at temperature 0 it would again
         self._budget_hit = False
         self._trials = 0
         self._env: Env | None = None
@@ -226,9 +229,7 @@ class Upgrade:
             if len(sources[path]) > MAX_FILE_CHARS:
                 self._emit("tile", path=path, state=Tile.SKIPPED, reason="file too large for one answer")
                 continue
-            targets[path] = _clip(
-                "\n\n".join(f"{test_id}\n{text}" for test_id, text in context[path]), MAX_FAILURE_CONTEXT_CHARS
-            )
+            targets[path] = failure_context(context[path])
             self._emit("tile", path=path, state=Tile.QUEUED, attempt=self._attempts.get(path, 0))
         self._emit("plan", round=round_index + 1, files=sorted(targets))
         return targets
@@ -302,23 +303,48 @@ class Upgrade:
 
     async def _candidate(self, task: FileTask) -> str | None:
         """The model's new file, checked and safe to test; None (tile marked) when there is none."""
+        prompt = _digest(task, self._model_for(task))
+        if prompt in self._futile:
+            # Same file, same test output, same prompt as an attempt that changed nothing: a
+            # deterministic model would answer the same way, so the call is skipped, not paid for.
+            reason = "same prompt as an earlier attempt that changed nothing; not asked again"
+            telemetry.annotate(leapfrog__skipped=reason)
+            self._emit("tile", path=task.path, state=Tile.SKIPPED, attempt=task.attempt, reason=reason)
+            return None
         completion = await self._ask(task)
         if completion is None:
             return None
-        content, _form, reason = self._check(task.path, task.attempt, task.source, completion)
+        content, form, reason = self._check(task.path, task.attempt, task.source, completion)
+        retry: FileTask | None = None
+        if form == "truncated":
+            # Reasoning tokens count against max_tokens: a model that thinks long runs out before it
+            # writes the file. Ask again with room for what it used; the prompt is a cache hit.
+            retry = replace(task, output_boost=completion.output_tokens)
+        elif form == "unusable":
+            # An answer with no code in it is a broken reply, not a wrong idea: ask once more, in the
+            # same conversation, instead of spending one of the file's attempts.
+            retry = replace(task, previous_answer=completion.text, repair=reason)
+        if content is None and retry is not None:
+            completion = await self._ask(retry)
+            if completion is None:
+                return None
+            content, form, reason = self._check(task.path, task.attempt, task.source, completion)
         if content is None:
+            if reason == guard.NO_CHANGE:
+                self._futile.add(prompt)
             self._reject(task.path, task.attempt, reason)
         return content
 
     def _check(self, path: str, attempt: int, before: str, completion: Completion) -> tuple[str | None, str, str]:
         """(candidate file, answer form, reason): the file is None when the answer is not safe to test.
 
-        The form is "unusable" when the answer held no code at all (worth one repair turn)."""
+        The form is "truncated" (cut off at the output limit) or "unusable" (no code at all) when the
+        answer is worth one more call; "file" otherwise."""
         with telemetry.tool("check_candidate", {"file": path}, agent_name=telemetry.agent_name(attempt)) as span:
             content: str | None = None
             form = "file"
             if completion.truncated:
-                reason = "answer was cut off at the output limit"
+                form, reason = "truncated", "answer was cut off at the output limit"
             else:
                 content = extract_code(completion.text)
                 if content is None:
@@ -333,11 +359,11 @@ class Upgrade:
 
     async def _ask(self, task: FileTask) -> Completion | None:
         """The model's answer, or None (with the tile already marked) when there is none."""
-        model = self._options.model if task.attempt == 0 else self._options.escalate_model
+        model = self._model_for(task)
         request = CompletionRequest(
             model=model,
             messages=build_messages(task),
-            max_output_tokens=output_allowance(task.source),
+            max_output_tokens=min(output_allowance(task.source) + task.output_boost, MAX_OUTPUT_TOKENS),
             task=task,
         )
         async with self._llm_slots:
@@ -361,6 +387,9 @@ class Upgrade:
         if completion.model != model:  # a router (Nexus Auto) picked the model; show which one answered
             self._emit("route", path=task.path, requested=model, model=completion.model)
         return completion
+
+    def _model_for(self, task: FileTask) -> str:
+        return self._options.model if task.attempt == 0 else self._options.escalate_model
 
     def _reject(self, path: str, attempt: int, reason: str) -> None:
         if path in self._accepted:  # an earlier round's change stays; this retry just added nothing
@@ -526,12 +555,18 @@ def _implicated(text: str, root: Path, upgradable: frozenset[str], sources: dict
     return found
 
 
+def _digest(task: FileTask, model: str) -> str:
+    """Everything that decides the model's answer: model, file, idioms and test output."""
+    payload = "\0".join((model, task.path, task.source, ",".join(task.markers), task.failures))
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
 def _error_type(reason: str) -> str:
     """A low-cardinality error code for a rejected candidate (Sentry groups tool errors by it)."""
     for key, code in (
         ("cut off", "truncated"),
         ("no code block", "no_code_block"),
-        ("no change", "no_change"),
+        (guard.NO_CHANGE, "no_change"),
         ("not valid Python", "syntax_error"),
         ("skip", "weakens_tests"),
         ("removes", "weakens_tests"),
@@ -539,6 +574,35 @@ def _error_type(reason: str) -> str:
         if key in reason:
             return code
     return "rejected"
+
+
+def failure_context(failures: list[tuple[str, str]], limit: int = MAX_FAILURE_CONTEXT_CHARS) -> str:
+    """The test output a worker sees: each distinct error once, with the other tests it breaks listed.
+
+    One broken import or config class fails every test that touches it with the same traceback;
+    sending it once per test filled the prompt with copies and clipped away the first one.
+    """
+    groups: dict[str, list[tuple[str, str]]] = {}
+    for test_id, text in failures:
+        groups.setdefault(_signature(text), []).append((test_id, text))
+    blocks: list[str] = []
+    for members in groups.values():
+        test_id, text = members[0]
+        block = f"{test_id}\n{text}"
+        others = [other for other, _ in members[1:]]
+        if others:
+            shown = ", ".join(others[:SAME_ERROR_IDS_SHOWN]) + (", ..." if len(others) > SAME_ERROR_IDS_SHOWN else "")
+            block += f"\n\nThe same error also fails {len(others)} more test(s): {shown}"
+        blocks.append(block)
+    return _clip("\n\n".join(blocks), limit)
+
+
+def _signature(text: str) -> str:
+    """The reported message plus the last `E` line (generic messages like "collection failure" need
+    it), without memory addresses: equal signatures mean the same error."""
+    lines = text.strip().splitlines()
+    raised = next((line for line in reversed(lines) if line.startswith("E ")), "")
+    return re.sub(r"0x[0-9a-fA-F]+", "0x", f"{lines[0] if lines else ''}\n{raised}")
 
 
 def _is_test(test_id: str) -> bool:

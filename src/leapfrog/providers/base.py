@@ -24,6 +24,9 @@ class FileTask:
     attempt: int  # 0 = first try on the fast model; 1+ = retry with failure context on the escalation model
     markers: tuple[str, ...] = ()
     failures: str = ""
+    previous_answer: str = ""  # with `repair`: the model's answer that could not be applied
+    repair: str = ""  # why the previous answer could not be used; asks again for the whole file
+    output_boost: int = 0  # extra output tokens, after an answer was cut off at the limit
 
 
 @dataclass(frozen=True, slots=True)

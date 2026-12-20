@@ -157,6 +157,17 @@ def _span(name: str, op: str, attributes: dict[str, Attr | None]) -> Iterator[Ha
             raise
 
 
+def annotate(**attributes: Attr | None) -> None:
+    """Set attributes on whatever span is open (an agent's, inside a worker)."""
+    if not _state.enabled:
+        return
+    import sentry_sdk  # noqa: PLC0415
+
+    span = sentry_sdk.get_current_span()
+    if span is not None:
+        Handle(span).set(**attributes)
+
+
 # The run ----------------------------------------------------------------------------
 
 
@@ -244,6 +255,7 @@ def chat(request: CompletionRequest, provider: str) -> Iterator[Handle]:
         "leapfrog.prompt_chars": sum(len(m.content) for m in request.messages),
         "leapfrog.source_chars": len(task.source),
         "leapfrog.failure_chars": len(task.failures),
+        "leapfrog.repair": task.repair or None,
     }
     if _state.record_content:
         attributes["gen_ai.system_instructions"] = system

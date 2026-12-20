@@ -238,3 +238,9 @@ def test_reasoning_and_cache_details_are_read_when_present():
     body["usage"]["prompt_tokens_details"] = {"cached_tokens": True}
     assert parse_completion(body, "auto").cached_tokens is None
     assert parse_completion(ok_body(), "auto").reasoning_tokens is None
+
+
+def test_a_reply_spent_entirely_on_reasoning_is_a_truncated_answer_not_an_error():
+    body = {"choices": [{"message": {"content": None, "reasoning_content": "..."}, "finish_reason": "length"}]}
+    completion = parse_completion(body, "auto")
+    assert (completion.text, completion.truncated) == ("", True)

@@ -301,3 +301,70 @@ def test_options_must_be_positive(tmp_path, field):
     )
     with pytest.raises(ConfigError, match="at least 1"):
         options.validate()
+
+
+def test_repeated_errors_reach_the_model_once_with_the_other_tests_listed():
+    same = "TypeError: '_ConfigMetaclass' object is not iterable\nTraceback ...\nE   TypeError: not iterable"
+    context = engine.failure_context(
+        [("t::a", same), ("t::b", same.replace("Traceback ...", "Traceback (b) ...")), ("t::c", "ValueError: x")]
+    )
+    assert context.count("_ConfigMetaclass") == 1
+    assert "The same error also fails 1 more test(s): t::b" in context
+    assert "t::c\nValueError: x" in context
+    many = engine.failure_context([(f"t::{i}", same) for i in range(12)])
+    assert "11 more test(s)" in many
+    assert many.endswith(", ...")
+
+
+def test_a_cut_off_answer_is_asked_again_with_room_for_the_reasoning(tmp_path, monkeypatch):
+    files = {"m.py": "from pydantic import BaseModel\nX.dict()\n"}
+    suite = FakeSuite(v1={"t::m": ALWAYS}, v2={"t::m": (lacks("m.py", ".dict("), "m.py")})
+    h = Harness(tmp_path, files, suite, monkeypatch)
+
+    class ThinksTooLong(ScriptedProvider):
+        async def complete(self, request):
+            completion = await super().complete(request)
+            if len(self.requests) == 1:
+                return type(completion)("", completion.model, 100, request.max_output_tokens, truncated=True)
+            return completion
+
+    provider = ThinksTooLong({("m.py", 0): "from pydantic import BaseModel\nX.model_dump()\n"})
+    card = h.run(provider)
+    assert card.green
+    first, second = provider.requests
+    assert second.task.attempt == 0  # the same attempt, not a retry round
+    assert second.max_output_tokens == first.max_output_tokens * 2
+
+
+def test_an_answer_without_code_gets_one_repair_turn_in_the_same_conversation(tmp_path, monkeypatch):
+    files = {"m.py": "from pydantic import BaseModel\nX.dict()\n"}
+    suite = FakeSuite(v1={"t::m": ALWAYS}, v2={"t::m": (lacks("m.py", ".dict("), "m.py")})
+    h = Harness(tmp_path, files, suite, monkeypatch)
+
+    class ChattyOnce(ScriptedProvider):
+        async def complete(self, request):
+            completion = await super().complete(request)
+            if len(self.requests) == 1:
+                return type(completion)("Sure! Here is what I would change.", completion.model, 10, 10)
+            return completion
+
+    provider = ChattyOnce({("m.py", 0): "from pydantic import BaseModel\nX.model_dump()\n"})
+    assert h.run(provider).green
+    repair = provider.requests[1]
+    assert [m.role for m in repair.messages] == ["system", "user", "assistant", "user"]
+    assert repair.messages[2].content == "Sure! Here is what I would change."
+    assert "answer had no code block" in repair.messages[3].content
+    assert repair.messages[:2] == provider.requests[0].messages  # same prefix: a prompt-cache hit
+
+
+def test_a_retry_with_the_same_prompt_as_a_futile_attempt_is_not_paid_for(tmp_path, monkeypatch):
+    files = {"m.py": "from pydantic import BaseModel\nX.dict()\n"}
+    suite = FakeSuite(v1={"t::m": ALWAYS}, v2={"t::m": (contains("m.py", "fixed"), "m.py")})
+    h = Harness(tmp_path, files, suite, monkeypatch)
+    provider = ScriptedProvider()  # every answer is the file unchanged
+    card = h.run(provider, max_attempts=3)
+    assert not card.green
+    # Attempt 0 (FAST) and attempt 1 (STRONG, a different model) are asked; attempt 2 would send
+    # STRONG the exact prompt that just changed nothing, so it is skipped.
+    assert [(r.task.attempt, r.model) for r in provider.requests] == [(0, FAST), (1, STRONG)]
+    assert ("skipped", "same prompt as an earlier attempt that changed nothing; not asked again") in h.tiles("m.py")

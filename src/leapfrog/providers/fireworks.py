@@ -170,12 +170,14 @@ def parse_completion(body: dict[str, Any], requested_model: str) -> Completion:
     choice = choices[0]
     message = choice.get("message")
     content = message.get("content") if isinstance(message, dict) else None
+    finish = choice.get("finish_reason")
+    if content is None and finish == FINISH_TRUNCATED:
+        content = ""  # the model spent the whole output allowance reasoning: a truncated answer, not an error
     if not isinstance(content, str):
         raise ProviderError("Fireworks returned an empty message. Re-run.")
     raw_usage = body.get("usage")
     usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
     reasoning = message.get("reasoning_content") if isinstance(message, dict) else None
-    finish = choice.get("finish_reason")
     return Completion(
         text=content,
         model=str(body.get("model") or requested_model),
