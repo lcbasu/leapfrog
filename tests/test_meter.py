@@ -78,3 +78,28 @@ def test_a_reported_cost_wins_over_list_prices():
     asyncio.run(meter.complete(request()))
     assert meter.usage.usd == pytest.approx(0.000024)
     assert meter.budget.spent == pytest.approx(0.000024)
+
+
+def test_a_call_that_does_not_fit_waits_for_calls_in_flight_instead_of_stopping():
+    # Each worst case is $0.60 of a $1.00 cap, but each call really costs $0.0001: the second waits, then runs.
+    class Slow(Stub):
+        async def complete(self, request):
+            await asyncio.sleep(0.02)
+            return Completion("x", MODEL, 1, 1, cost_usd=0.0001)
+
+    budget = Budget(1.0)
+    meter = Meter(Slow(), budget, billed=True)
+    worst = request(max_out=1_000_000)  # 1M output tokens at $0.60/M is a $0.60 worst case
+
+    async def both():
+        return await asyncio.gather(meter.complete(worst), meter.complete(worst))
+
+    assert len(asyncio.run(both())) == 2
+    assert budget.spent == pytest.approx(0.0002)
+    assert not budget.in_flight
+
+
+def test_a_call_that_cannot_fit_even_alone_still_stops_at_the_cap():
+    meter = Meter(Stub(Completion("x", MODEL, 1, 1)), Budget(0.5), billed=True)
+    with pytest.raises(BudgetExceededError):
+        asyncio.run(meter.complete(request(max_out=1_000_000)))
