@@ -12,6 +12,7 @@ import asyncio
 import os
 import random
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from typing import Any
 
 import httpx
@@ -74,13 +75,13 @@ class FireworksProvider:
 
     async def complete(self, request: CompletionRequest) -> Completion:
         payload = build_payload(request)
-        response = await self._post_with_retries(payload, request.model)
-        return parse_completion(response, request.model)
+        response, attempts = await self._post_with_retries(payload, request.model)
+        return replace(parse_completion(response, request.model), http_attempts=attempts)
 
     async def aclose(self) -> None:
         await self._client.aclose()
 
-    async def _post_with_retries(self, payload: dict[str, Any], model: str) -> dict[str, Any]:
+    async def _post_with_retries(self, payload: dict[str, Any], model: str) -> tuple[dict[str, Any], int]:
         for attempt in range(self._max_retries + 1):
             last = attempt == self._max_retries
             try:
@@ -100,7 +101,7 @@ class FireworksProvider:
             if response.status_code in RETRYABLE_STATUS and not last:
                 await self._sleep(retry_delay(response, self._backoff(attempt)))
                 continue
-            return _checked_json(response, model)
+            return _checked_json(response, model), attempt + 1
         raise AssertionError("unreachable: the last attempt always returns or raises")  # pragma: no cover
 
     def _backoff(self, attempt: int) -> float:
@@ -169,18 +170,32 @@ def parse_completion(body: dict[str, Any], requested_model: str) -> Completion:
     choice = choices[0]
     message = choice.get("message")
     content = message.get("content") if isinstance(message, dict) else None
+    finish = choice.get("finish_reason")
+    if content is None and finish == FINISH_TRUNCATED:
+        content = ""  # the model spent the whole output allowance reasoning: a truncated answer, not an error
     if not isinstance(content, str):
         raise ProviderError("Fireworks returned an empty message. Re-run.")
     raw_usage = body.get("usage")
     usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
+    reasoning = message.get("reasoning_content") if isinstance(message, dict) else None
     return Completion(
         text=content,
         model=str(body.get("model") or requested_model),
         input_tokens=int(usage.get("prompt_tokens") or 0),
         output_tokens=int(usage.get("completion_tokens") or 0),
-        truncated=choice.get("finish_reason") == FINISH_TRUNCATED,
+        truncated=finish == FINISH_TRUNCATED,
         cost_usd=_reported_cost(usage),
+        finish_reason=finish if isinstance(finish, str) else "",
+        reasoning=reasoning if isinstance(reasoning, str) else "",
+        reasoning_tokens=_detail(usage, "completion_tokens_details", "reasoning_tokens"),
+        cached_tokens=_detail(usage, "prompt_tokens_details", "cached_tokens"),
     )
+
+
+def _detail(usage: dict[str, Any], group: str, key: str) -> int | None:
+    details = usage.get(group)
+    value = details.get(key) if isinstance(details, dict) else None
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
 def _reported_cost(usage: dict[str, Any]) -> float | None:

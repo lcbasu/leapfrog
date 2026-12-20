@@ -16,6 +16,9 @@ _SKIP_MARKS = re.compile(
 )
 
 
+NO_CHANGE = "no change"
+
+
 @dataclass(frozen=True, slots=True)
 class Verdict:
     ok: bool
@@ -37,7 +40,7 @@ def is_test_file(path: str) -> bool:
 
 def check(path: str, before: str, after: str) -> Verdict:
     if after == before:
-        return Verdict(ok=False, reason="no change")
+        return Verdict(ok=False, reason=NO_CHANGE)
     try:
         tree_after = ast.parse(after)
     except SyntaxError as exc:

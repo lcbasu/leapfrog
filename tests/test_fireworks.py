@@ -79,7 +79,9 @@ def test_retries_transient_statuses_with_backoff(status):
         calls.append(request)
         return httpx.Response(status) if len(calls) < 3 else httpx.Response(200, json=ok_body())
 
-    assert complete(provider(handler, sleeps=sleeps)).output_tokens == 30
+    completion = complete(provider(handler, sleeps=sleeps))
+    assert completion.output_tokens == 30
+    assert completion.http_attempts == 3  # the trace shows how many requests one model call took
     assert len(calls) == 3
     assert len(sleeps) == 2
     assert 0.5 <= sleeps[0] <= 1.0
@@ -223,3 +225,22 @@ def test_reported_cost_is_read_when_present():
     assert parse_completion(body, "auto").cost_usd == pytest.approx(2.4e-05)
     body["usage"]["cost"] = "n/a"
     assert parse_completion(body, "auto").cost_usd is None
+
+
+def test_reasoning_and_cache_details_are_read_when_present():
+    body = ok_body()
+    body["choices"][0]["message"]["reasoning_content"] = "Config becomes model_config."
+    body["usage"]["completion_tokens_details"] = {"reasoning_tokens": 12}
+    body["usage"]["prompt_tokens_details"] = {"cached_tokens": 100}
+    completion = parse_completion(body, "auto")
+    assert completion.reasoning == "Config becomes model_config."
+    assert (completion.reasoning_tokens, completion.cached_tokens, completion.finish_reason) == (12, 100, "stop")
+    body["usage"]["prompt_tokens_details"] = {"cached_tokens": True}
+    assert parse_completion(body, "auto").cached_tokens is None
+    assert parse_completion(ok_body(), "auto").reasoning_tokens is None
+
+
+def test_a_reply_spent_entirely_on_reasoning_is_a_truncated_answer_not_an_error():
+    body = {"choices": [{"message": {"content": None, "reasoning_content": "..."}, "finish_reason": "length"}]}
+    completion = parse_completion(body, "auto")
+    assert (completion.text, completion.truncated) == ("", True)

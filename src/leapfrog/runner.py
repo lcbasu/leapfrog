@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from leapfrog import telemetry
 from leapfrog.engine import Options, Scorecard, Upgrade
 from leapfrog.errors import LeapfrogError
 from leapfrog.events import Emitter, JsonlRecorder, Sink
@@ -44,8 +45,25 @@ async def run_one(
     )
     recorder = JsonlRecorder(options.out_dir / EVENTS_FILE)
     emitter = Emitter(recorder, *sinks)
+    trace = telemetry.run(spec.name, model=options.model, escalate_model=options.escalate_model, provider=provider.name)
     try:
-        card = await Upgrade(spec, options, Meter(provider, budget, billed=provider_config.billed), emitter).run()
+        with trace as span:
+            card = await Upgrade(spec, options, Meter(provider, budget, billed=provider_config.billed), emitter).run()
+            span.set(
+                **{
+                    "gen_ai.usage.input_tokens": card.input_tokens,
+                    "gen_ai.usage.output_tokens": card.output_tokens,
+                    "leapfrog.calls": card.calls,
+                    "leapfrog.usd": card.usd,
+                    "leapfrog.suite": card.suite,
+                    "leapfrog.codemod_passed": card.codemod_passed,
+                    "leapfrog.leapfrog_passed": card.leapfrog_passed,
+                    "leapfrog.green": card.green,
+                    "leapfrog.rounds": card.rounds,
+                    "leapfrog.files_sent": card.files_sent,
+                    "leapfrog.files_accepted": card.files_accepted,
+                }
+            )
     except LeapfrogError as exc:
         emitter.emit("error", message=str(exc))
         raise

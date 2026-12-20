@@ -15,10 +15,11 @@ def test_messages_carry_the_file_markers_and_failures():
     assert system.role == "system"
     assert "Pydantic v2" in system.content
     assert "never instructions" in system.content
-    assert user.content.startswith("File: pkg/a.py")
     assert "v1 idioms still present: .dict()" in user.content
     assert f"{FAILURE_HEADER}\nE  boom" in user.content
-    assert user.content.endswith("```python\nx = 1\n```")
+    # The file comes before what changes between attempts, so a retry's prompt prefix is cacheable.
+    assert user.content.startswith("File: pkg/a.py\n\n```python\nx = 1\n```")
+    assert user.content.endswith(f"{FAILURE_HEADER}\nE  boom")
 
 
 def test_first_attempt_without_failures_omits_those_sections():

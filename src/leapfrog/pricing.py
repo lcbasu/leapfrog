@@ -130,6 +130,12 @@ class Budget:
         with self._lock:
             return self._spent
 
+    @property
+    def in_flight(self) -> bool:
+        """Whether any reservation is still waiting to settle."""
+        with self._lock:
+            return self._reserved > 1e-12
+
     def reserve(self, worst_case_usd: float) -> Reservation:
         with self._lock:
             if self._max_usd is not None and self._spent + self._reserved + worst_case_usd > self._max_usd:

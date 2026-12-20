@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from leapfrog import github_pr, report, workspace
+from leapfrog import github_pr, report, telemetry, workspace
 from leapfrog.bench import DEFAULT_MANIFEST, run_bench
 from leapfrog.engine import DEFAULT_MAX_ATTEMPTS, DEFAULT_MAX_ROUNDS, DEFAULT_WORKERS, Options, Scorecard
 from leapfrog.errors import ConfigError, LeapfrogError
@@ -61,6 +61,11 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--retries", type=int, default=DEFAULT_MAX_RETRIES, help="retries per model call")
     parser.add_argument("--fake-latency", type=float, default=0.0, help=argparse.SUPPRESS)
     parser.add_argument("--state-dir", type=Path, default=STATE_DIR, help="where runs, clones and output go")
+    parser.add_argument(
+        "--trace-content",
+        action="store_true",
+        help="with SENTRY_DSN set, also record prompts and answers (repo source code) in the Sentry trace",
+    )
     parser.add_argument(
         "--price-model",
         default=None,
@@ -252,6 +257,7 @@ async def _bench(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    telemetry.init(record_content=args.trace_content)
     try:
         check_models(args)
         if args.command == "run":
@@ -268,6 +274,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("leapfrog: interrupted", file=sys.stderr)
         return EXIT_ERROR
+    finally:
+        telemetry.flush()
 
 
 if __name__ == "__main__":
