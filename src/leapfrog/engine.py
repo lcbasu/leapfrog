@@ -19,13 +19,13 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from leapfrog import guard, migration, workspace
+from leapfrog import guard, migration, telemetry, workspace
 from leapfrog.codemod import run_bump_pydantic
 from leapfrog.errors import BudgetExceededError, ConfigError, ProviderError, SandboxError
 from leapfrog.events import Emitter, Phase, Tile
 from leapfrog.meter import Meter
 from leapfrog.prompt import build_messages, extract_code, output_allowance
-from leapfrog.providers.base import CompletionRequest, FileTask
+from leapfrog.providers.base import Completion, CompletionRequest, FileTask
 from leapfrog.sandbox import Env, build_env, run_tests
 from leapfrog.spec import RepoSpec
 from leapfrog.testreport import MAX_FILES_PER_NAME, TestReport, implicated_files, quoted_names
@@ -150,7 +150,10 @@ class Upgrade:
             if not targets:
                 break
             rounds += 1
-            report = await self._round(rounds, targets, report)
+            with telemetry.round_span(rounds, len(targets)) as span:
+                before = len(report.passed_in(self._suite))
+                report = await self._round(rounds, targets, report)
+                span.set(leapfrog__passed_before=before, leapfrog__passed_after=len(report.passed_in(self._suite)))
         return self._finish(baseline, report, rounds, self._elapsed() - start)
 
     # Baselines ----------------------------------------------------------------------
@@ -162,13 +165,16 @@ class Upgrade:
         repo = await workspace.resolve(self._spec.source, self._spec.ref, self._options.clones_dir)
         original = workspace.copy_tree(repo, work / "original")
         v1_env, self._env = await asyncio.gather(
-            build_env(self._spec, "v1", workspace.copy_tree(original, work / "install-v1"), work / "env-v1"),
-            build_env(self._spec, "v2", workspace.copy_tree(original, work / "install-v2"), work / "env-v2"),
+            self._build_env("v1", workspace.copy_tree(original, work / "install-v1"), work / "env-v1"),
+            self._build_env("v2", workspace.copy_tree(original, work / "install-v2"), work / "env-v2"),
         )
 
         self._emit("phase", name=Phase.BASELINE, detail="Running the suite on Pydantic v1")
         v1_run = workspace.copy_tree(original, work / "v1-run")
-        self._suite = (await run_tests(v1_env, self._spec, v1_run, work / "scratch-v1")).passed
+        with telemetry.tool("run_suite_v1", {"pydantic": "v1"}) as span:
+            v1_report = await run_tests(v1_env, self._spec, v1_run, work / "scratch-v1")
+            self._suite = v1_report.passed
+            telemetry.tool_result(span, {"passed": len(v1_report.passed), "failed": len(v1_report.failures)})
         if not self._suite:
             raise SandboxError(
                 f"No test of {self._spec.name} passes on Pydantic v1, so there is nothing to verify against. "
@@ -179,15 +185,17 @@ class Upgrade:
         self._emit("phase", name=Phase.CODEMOD, detail="Running bump-pydantic")
         start = self._elapsed()
         workspace.copy_tree(original, self._current)
-        await run_bump_pydantic(self._current, self._spec.codemod_paths, work / "scratch-codemod")
-        report = await self._verify(self._current, work / "scratch-codemod-tests")
+        with telemetry.tool("bump_pydantic", {"paths": list(self._spec.codemod_paths)}) as span:
+            await run_bump_pydantic(self._current, self._spec.codemod_paths, work / "scratch-codemod")
+            files = workspace.python_files(self._current)
+            changed = sum(
+                1
+                for path in files
+                if (original / path).is_file() and workspace.read(original, path) != workspace.read(self._current, path)
+            )
+            telemetry.tool_result(span, {"files_changed": changed})
+        report = await self._verify(self._current, work / "scratch-codemod-tests", tool="run_suite_codemod")
         seconds = self._elapsed() - start
-        files = workspace.python_files(self._current)
-        changed = sum(
-            1
-            for path in files
-            if (original / path).is_file() and workspace.read(original, path) != workspace.read(self._current, path)
-        )
         passed = len(report.passed_in(self._suite))
         self._emit("score", label="codemod", passed=passed, total=len(self._suite), seconds=round(seconds, 2))
         return _Baseline(original, files, self._suite, passed, changed, seconds, report)
@@ -201,12 +209,12 @@ class Upgrade:
         """Files to send this round, each with the failure output that points at it."""
         upgradable = frozenset(files)
         sources = {path: workspace.read(self._current, path) for path in files}
-        context: dict[str, list[str]] = {}
+        context: dict[str, list[tuple[str, str]]] = {}
         for test_id, text in report.failures.items():
             # A suite test that fails now, or a collection error (it hides every test in its module).
             if test_id in self._suite or not _is_test(test_id):
                 for path in _implicated(text, self._current, upgradable, sources):
-                    context.setdefault(path, []).append(f"{test_id}\n{text}")
+                    context.setdefault(path, []).append((test_id, text))
         if round_index == 0:
             for path, source in sources.items():
                 if migration.needs_work(source):
@@ -218,7 +226,9 @@ class Upgrade:
             if len(sources[path]) > MAX_FILE_CHARS:
                 self._emit("tile", path=path, state=Tile.SKIPPED, reason="file too large for one answer")
                 continue
-            targets[path] = _clip("\n\n".join(context[path]), MAX_FAILURE_CONTEXT_CHARS)
+            targets[path] = _clip(
+                "\n\n".join(f"{test_id}\n{text}" for test_id, text in context[path]), MAX_FAILURE_CONTEXT_CHARS
+            )
             self._emit("tile", path=path, state=Tile.QUEUED, attempt=self._attempts.get(path, 0))
         self._emit("plan", round=round_index + 1, files=sorted(targets))
         return targets
@@ -227,7 +237,7 @@ class Upgrade:
 
     async def _round(self, number: int, targets: dict[str, str], report: TestReport) -> TestReport:
         results = await asyncio.gather(
-            *(self._work(path, failures, report) for path, failures in targets.items()),
+            *(self._work(path, failures, report, number) for path, failures in targets.items()),
             return_exceptions=True,
         )
         outcome = _Round()
@@ -242,29 +252,43 @@ class Upgrade:
         self._emit("score", label=f"round {number}", passed=after, total=len(self._suite), gained=after - before)
         return merged
 
-    async def _work(self, path: str, failures: str, report: TestReport) -> tuple[bool, _Candidate] | None:
+    async def _work(
+        self, path: str, failures: str, report: TestReport, round_number: int = 1
+    ) -> tuple[bool, _Candidate] | None:
         """Ask the model for one file, check the answer, verify it alone. None means rejected."""
         attempt = self._attempts.get(path, 0)
         self._attempts[path] = attempt + 1
+        with telemetry.agent(path, attempt, round_number) as span:
+            result = await self._work_traced(path, failures, report, attempt)
+            if result is None:
+                span.set(leapfrog__outcome="rejected")
+            else:
+                span.set(leapfrog__outcome="accepted" if result[0] else "no gain alone")
+            return result
+
+    async def _work_traced(
+        self, path: str, failures: str, report: TestReport, attempt: int
+    ) -> tuple[bool, _Candidate] | None:
         before = workspace.read(self._current, path)
         markers = migration.find_markers(before)
-        content = await self._ask(FileTask(path, before, attempt, markers, failures))
+        content = await self._candidate(FileTask(path, before, attempt, markers, failures))
         if content is None:
-            return None
-        verdict = guard.check(path, before, content)
-        if not verdict.ok:
-            self._reject(path, attempt, verdict.reason)
             return None
 
         self._emit("tile", path=path, state=Tile.VERIFYING, attempt=attempt)
-        trial = await self._trial({path: content})
-        before_passed, after_passed = report.passed_in(self._suite), trial.passed_in(self._suite)
-        broken = before_passed - after_passed
+        with telemetry.tool("verify_candidate", {"file": path}, agent_name=telemetry.agent_name(attempt)) as span:
+            trial = await self._trial({path: content})
+            before_passed, after_passed = report.passed_in(self._suite), trial.passed_in(self._suite)
+            broken = before_passed - after_passed
+            gained = len(after_passed) - len(before_passed)
+            telemetry.tool_result(
+                span,
+                {"suite_passed": len(after_passed), "suite": len(self._suite), "gained": gained, "broken": len(broken)},
+            )
         if broken:
             self._reject(path, attempt, f"breaks {len(broken)} passing test(s)")
             return None
         candidate = _Candidate(path, content, attempt)
-        gained = len(after_passed) - len(before_passed)
         if gained > 0:
             self._emit(
                 "tile", path=path, state=Tile.ACCEPTED, attempt=attempt, reason=f"+{gained} tests", gained=gained
@@ -276,8 +300,39 @@ class Upgrade:
         self._emit("tile", path=path, state=Tile.VERIFYING, attempt=attempt, reason="no gain alone; trying together")
         return False, candidate
 
-    async def _ask(self, task: FileTask) -> str | None:
-        """The model's new file, or None (with the tile already marked) when there is none to try."""
+    async def _candidate(self, task: FileTask) -> str | None:
+        """The model's new file, checked and safe to test; None (tile marked) when there is none."""
+        completion = await self._ask(task)
+        if completion is None:
+            return None
+        content, _form, reason = self._check(task.path, task.attempt, task.source, completion)
+        if content is None:
+            self._reject(task.path, task.attempt, reason)
+        return content
+
+    def _check(self, path: str, attempt: int, before: str, completion: Completion) -> tuple[str | None, str, str]:
+        """(candidate file, answer form, reason): the file is None when the answer is not safe to test.
+
+        The form is "unusable" when the answer held no code at all (worth one repair turn)."""
+        with telemetry.tool("check_candidate", {"file": path}, agent_name=telemetry.agent_name(attempt)) as span:
+            content: str | None = None
+            form = "file"
+            if completion.truncated:
+                reason = "answer was cut off at the output limit"
+            else:
+                content = extract_code(completion.text)
+                if content is None:
+                    form, reason = "unusable", "answer had no code block"
+                else:
+                    reason = guard.check(path, before, content).reason
+            telemetry.tool_result(span, {"ok": not reason, "reason": reason, "form": form})
+            if reason:
+                span.fail(_error_type(reason), reason)
+                return None, form, reason
+            return content, form, ""
+
+    async def _ask(self, task: FileTask) -> Completion | None:
+        """The model's answer, or None (with the tile already marked) when there is none."""
         model = self._options.model if task.attempt == 0 else self._options.escalate_model
         request = CompletionRequest(
             model=model,
@@ -305,14 +360,7 @@ class Upgrade:
                 self._emit_usage()
         if completion.model != model:  # a router (Nexus Auto) picked the model; show which one answered
             self._emit("route", path=task.path, requested=model, model=completion.model)
-        if completion.truncated:
-            self._reject(task.path, task.attempt, "answer was cut off at the output limit")
-            return None
-        content = extract_code(completion.text)
-        if content is None:
-            self._reject(task.path, task.attempt, "answer had no code block")
-            return None
-        return content
+        return completion
 
     def _reject(self, path: str, attempt: int, reason: str) -> None:
         if path in self._accepted:  # an earlier round's change stays; this retry just added nothing
@@ -330,7 +378,9 @@ class Upgrade:
             merged = await self._apply_safely(number, outcome.accepted, report)
         if not outcome.no_gain:
             return merged
-        joint = await self._trial({candidate.path: candidate.content for candidate in outcome.no_gain})
+        joint = await self._trial(
+            {candidate.path: candidate.content for candidate in outcome.no_gain}, tool="verify_together"
+        )
         if merged.passed_in(self._suite) < joint.passed_in(self._suite):
             for candidate in outcome.no_gain:
                 workspace.write(self._current, candidate.path, candidate.content)
@@ -345,7 +395,9 @@ class Upgrade:
         originals = {candidate.path: workspace.read(self._current, candidate.path) for candidate in accepted}
         for candidate in accepted:
             workspace.write(self._current, candidate.path, candidate.content)
-        merged = await self._verify(self._current, self._options.workdir / f"scratch-merge-{number}")
+        merged = await self._verify(
+            self._current, self._options.workdir / f"scratch-merge-{number}", tool="verify_merge", files=list(originals)
+        )
         broken = report.passed_in(self._suite) - merged.passed_in(self._suite)
         if not broken:
             self._record(accepted)
@@ -356,7 +408,12 @@ class Upgrade:
         culprits = culprits or set(originals)
         kept = [candidate for candidate in accepted if candidate.path not in culprits]
         self._revert(originals, [candidate for candidate in accepted if candidate.path in culprits])
-        retried = await self._verify(self._current, self._options.workdir / f"scratch-merge-{number}-retry")
+        retried = await self._verify(
+            self._current,
+            self._options.workdir / f"scratch-merge-{number}-retry",
+            tool="verify_merge_retry",
+            files=[candidate.path for candidate in kept],
+        )
         if report.passed_in(self._suite) - retried.passed_in(self._suite):
             self._revert(originals, kept)
             return report
@@ -378,13 +435,26 @@ class Upgrade:
 
     # Helpers ------------------------------------------------------------------------
 
-    async def _verify(self, root: Path, scratch: Path) -> TestReport:
+    async def _build_env(self, side: str, install_copy: Path, env_dir: Path) -> Env:
+        with telemetry.tool("build_env", {"pydantic": side}):
+            return await build_env(self._spec, side, install_copy, env_dir)
+
+    async def _verify(
+        self, root: Path, scratch: Path, *, tool: str | None = None, files: list[str] | None = None
+    ) -> TestReport:
         if self._env is None:
             raise AssertionError("the v2 environment is built before any verification")  # pragma: no cover
-        async with self._test_slots:
-            return await run_tests(self._env, self._spec, root, scratch)
+        if tool is None:
+            async with self._test_slots:
+                return await run_tests(self._env, self._spec, root, scratch)
+        with telemetry.tool(tool, {"files": files} if files is not None else None) as span:
+            async with self._test_slots:
+                result = await run_tests(self._env, self._spec, root, scratch)
+            passed = len(result.passed_in(self._suite)) if self._suite else len(result.passed)
+            telemetry.tool_result(span, {"suite_passed": passed, "suite": len(self._suite)})
+            return result
 
-    async def _trial(self, changes: dict[str, str]) -> TestReport:
+    async def _trial(self, changes: dict[str, str], *, tool: str | None = None) -> TestReport:
         """The suite's verdict on the current repo plus `changes`, in a throwaway copy."""
         self._trials += 1
         trial = self._options.workdir / "trials" / f"t{self._trials:05d}"
@@ -393,7 +463,7 @@ class Upgrade:
         try:
             for path, content in changes.items():
                 workspace.write(trial, path, content)
-            return await self._verify(trial, scratch)
+            return await self._verify(trial, scratch, tool=tool, files=sorted(changes) if tool else None)
         finally:
             await asyncio.to_thread(shutil.rmtree, trial, True)
             await asyncio.to_thread(shutil.rmtree, scratch, True)
@@ -454,6 +524,21 @@ def _implicated(text: str, root: Path, upgradable: frozenset[str], sources: dict
         if len(holders) <= MAX_FILES_PER_NAME:
             found.extend(path for path in holders if path not in found)
     return found
+
+
+def _error_type(reason: str) -> str:
+    """A low-cardinality error code for a rejected candidate (Sentry groups tool errors by it)."""
+    for key, code in (
+        ("cut off", "truncated"),
+        ("no code block", "no_code_block"),
+        ("no change", "no_change"),
+        ("not valid Python", "syntax_error"),
+        ("skip", "weakens_tests"),
+        ("removes", "weakens_tests"),
+    ):
+        if key in reason:
+            return code
+    return "rejected"
 
 
 def _is_test(test_id: str) -> bool:

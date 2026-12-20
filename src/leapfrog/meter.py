@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 
+from leapfrog import telemetry
 from leapfrog.pricing import Budget, Price, Usage, price_for, settle_price
 from leapfrog.providers.base import Completion, CompletionRequest, Provider, prompt_chars, tokens_for_chars
 
@@ -31,17 +32,19 @@ class Meter:
         price = price_for(request.model) if self._billed else FREE
         worst_input = tokens_for_chars(prompt_chars(request.messages), RESERVE_CHARS_PER_TOKEN)
         reservation = self._budget.reserve(price.usd(worst_input, request.max_output_tokens))
-        try:
-            completion = await self._provider.complete(request)
-        except BaseException:
-            self._budget.release(reservation)
-            raise
-        input_tokens = completion.input_tokens or worst_input  # no usage reported: assume the worst
-        output_tokens = completion.output_tokens or request.max_output_tokens
-        actual = self._actual_usd(request, completion, input_tokens, output_tokens)
-        self._budget.settle(reservation, actual)
-        with self._lock:
-            self.usage.add(input_tokens, output_tokens, actual)
+        with telemetry.chat(request, self._provider.name) as span:
+            try:
+                completion = await self._provider.complete(request)
+            except BaseException:
+                self._budget.release(reservation)
+                raise
+            input_tokens = completion.input_tokens or worst_input  # no usage reported: assume the worst
+            output_tokens = completion.output_tokens or request.max_output_tokens
+            actual = self._actual_usd(request, completion, input_tokens, output_tokens)
+            self._budget.settle(reservation, actual)
+            with self._lock:
+                self.usage.add(input_tokens, output_tokens, actual)
+            telemetry.record_completion(span, completion, actual, billed=self._billed)
         return completion
 
     def _actual_usd(

@@ -135,6 +135,31 @@ uv run leapfrog bench --provider fireworks --max-usd 10
 | `--workers` / `--test-workers` | 32 / CPU count | Model calls and test runs at once. |
 | `--timeout` / `--retries` | 120 s / 4 | Per model call; 408, 409, 425, 429 and 5xx retry with backoff. |
 
+### Trace a run in Sentry
+
+```sh
+uv sync --extra sentry
+export SENTRY_DSN=...            # your project's DSN; tracing is off without it
+uv run leapfrog run tests/fixtures/tinyshop --provider fireworks --max-usd 0.10 --trace-content
+```
+
+With `SENTRY_DSN` set, every run is one trace in Sentry's
+[Agent Tracing](https://docs.sentry.io/product/agents/) shape: the run is the
+`Leapfrog swarm` agent; each file is a `Leapfrog file worker` agent (`Leapfrog retry
+worker` on a retry) with a `chat` span per model call (requested and answering model,
+input, cached, output and reasoning tokens, the billed cost Fireworks reported, HTTP
+attempts) and `execute_tool` spans for each check: `check_candidate`, `verify_candidate`,
+`verify_merge`, `verify_together`, plus `build_env`, `run_suite_v1`, `bump_pydantic` and
+`run_suite_codemod` for the baselines. A rejected answer is a failed `check_candidate`
+with an `error.type` (`syntax_error`, `no_change`, `weakens_tests`, ...), so it lands in
+the Tool Errors widget. A file's attempts share one `gen_ai.conversation.id`, so
+Conversations replays each file's upgrade turn by turn.
+
+Prompts and answers are repo source code, so they are recorded only with
+`--trace-content` (or `LEAPFROG_TRACE_CONTENT=1`); counts, costs, timings and outcomes
+always are. Trace headers are never sent to Fireworks or GitHub. Without `SENTRY_DSN`,
+or without the `sentry` extra, nothing changes.
+
 ### Reproduce the benchmark
 
 ```sh

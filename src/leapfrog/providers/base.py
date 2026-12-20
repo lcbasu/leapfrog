@@ -42,6 +42,11 @@ class Completion:
     output_tokens: int
     truncated: bool = False
     cost_usd: float | None = None  # the provider's own billed cost for the call, when it reports one
+    finish_reason: str = ""  # as the provider reported it ("stop", "length", ...)
+    reasoning: str = ""  # the model's thinking, when it returns it separately from the answer
+    reasoning_tokens: int | None = None  # part of output_tokens, when the provider reports it
+    cached_tokens: int | None = None  # part of input_tokens served from the prompt cache, when reported
+    http_attempts: int = 1  # requests sent for this call, retries included
 
 
 class Provider(Protocol):
